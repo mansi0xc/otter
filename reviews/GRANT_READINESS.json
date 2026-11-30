@@ -1,0 +1,168 @@
+{
+  "schema": "otter/research-grant-packet-readiness/v1",
+  "preparedOn": "2026-10-09",
+  "sourceBaseline": "c01ec7d37016d55f8346e5b2c769ec513503ee79",
+  "assessor": "Local preparation checklist; not a Uniswap Foundation rubric",
+  "scope": "Research proposal packet preparation only; not total engineering effort, mechanism correctness, calendar ETA, grant eligibility or award probability",
+  "scoring": "Equal count weight, ready=1 and pending=0; no partial credit. Every pending item must meet acceptance before local submit-ready status. Readiness scores are assessor judgments; arithmetic is deterministic.",
+  "applicantReply": "On 9 October 2026 the applicant said contributor, budget/rate and reviewer details are undecided. Unknown facts stay pending.",
+  "items": [
+    {
+      "id": "R01",
+      "title": "Problem and public benefit",
+      "acceptance": "The draft explains a specific v4 problem and reusable public contribution.",
+      "evidence": [
+        "reviews/GRANT_APPLICATION_DRAFT.md"
+      ],
+      "status": "ready",
+      "reason": "Technical narrative prepared locally."
+    },
+    {
+      "id": "R02",
+      "title": "Bounded research scope",
+      "acceptance": "The requested work names useful outputs and conditional production boundaries.",
+      "evidence": [
+        "reviews/GRANT_APPLICATION_DRAFT.md",
+        "reviews/GRANT_RESEARCH_SCOPE.md"
+      ],
+      "status": "ready",
+      "reason": "Compatible reviewed specification or scoped negative result; no launch promise."
+    },
+    {
+      "id": "R03",
+      "title": "Current technical baseline",
+      "acceptance": "Committed source and known limits are accurately disclosed.",
+      "evidence": [
+        "reviews/COMPLETION_STATUS.md",
+        "reviews/CLAIMS_AND_ACCEPTANCE.md"
+      ],
+      "status": "ready",
+      "reason": "Local foundations distinguished from noncanonical settlement, gated auctions and unconfigured deployment."
+    },
+    {
+      "id": "R04",
+      "title": "Claims and acceptance",
+      "acceptance": "Requested guarantees map to explicit assumptions, evidence/status and joint acceptance conditions.",
+      "evidence": [
+        "reviews/CLAIMS_AND_ACCEPTANCE.md"
+      ],
+      "status": "ready",
+      "reason": "Eighteen claims and a compatibility decision/stopping rule are recorded."
+    },
+    {
+      "id": "R05",
+      "title": "Reproduction and provenance",
+      "acceptance": "The packet provides recorded baseline/test runbooks and content identity, distinguishing fresh and historical validation.",
+      "evidence": [
+        "reviews/MECHANISM_REVIEW_BRIEF.md",
+        "reviews/CHECKPOINT_4S.md",
+        "reviews/EVIDENCE_MANIFEST_4S.json",
+        "reviews/verify_evidence.py"
+      ],
+      "status": "ready",
+      "reason": "4S selected bytes checked; its runtime results remain historical."
+    },
+    {
+      "id": "R06",
+      "title": "Research milestones",
+      "acceptance": "Future milestones have outputs and acceptance/go-no-go conditions.",
+      "evidence": [
+        "reviews/GRANT_APPLICATION_DRAFT.md",
+        "reviews/GRANT_RESEARCH_SCOPE.md"
+      ],
+      "status": "ready",
+      "reason": "M1-M4 prepared; owners/dates are assessed separately in R10."
+    },
+    {
+      "id": "R07",
+      "title": "Evaluation and impact plan",
+      "acceptance": "Measures are defined without invented adoption, profit or engineering-capacity evidence.",
+      "evidence": [
+        "reviews/GRANT_APPLICATION_DRAFT.md",
+        "reviews/GRANT_RESEARCH_SCOPE.md"
+      ],
+      "status": "ready",
+      "reason": "Workloads, complete costs, reproduction and claim quality are proposed evaluation criteria."
+    },
+    {
+      "id": "R08",
+      "title": "Draft and public funding route",
+      "acceptance": "Editable narrative and officially linked application route are provided with access limitations.",
+      "evidence": [
+        "reviews/GRANT_APPLICATION_DRAFT.md",
+        "reviews/GRANT_READINESS.md"
+      ],
+      "status": "ready",
+      "reason": "Visible guidance/link checked; actual live fields/terms remain R12."
+    },
+    {
+      "id": "R09",
+      "title": "Applicant and sharing facts",
+      "acceptance": "Actual applicant/team/contact, relevant experience, authority and repository/artifact access/rights are confirmed.",
+      "evidence": [
+        "reviews/GRANT_APPLICATION_DRAFT.md"
+      ],
+      "status": "pending",
+      "reason": "Applicant confirmed these facts are undecided; no inference from local identity or Git remote."
+    },
+    {
+      "id": "R10",
+      "title": "Accountable delivery capacity",
+      "acceptance": "Named milestone owners, available hours/dependencies and defensible dates are confirmed.",
+      "evidence": [
+        "reviews/GRANT_APPLICATION_DRAFT.md"
+      ],
+      "status": "pending",
+      "reason": "Availability and contributors undecided; old eight-week outline not a delivery commitment."
+    },
+    {
+      "id": "R11",
+      "title": "Itemized future budget",
+      "acceptance": "Hours/rates/quotes, requested amount, contingency/payment terms and other support are disclosed.",
+      "evidence": [
+        "reviews/GRANT_APPLICATION_DRAFT.md"
+      ],
+      "status": "pending",
+      "reason": "Requested amount and rate/capacity inputs undecided; historical work separated from future request."
+    },
+    {
+      "id": "R12",
+      "title": "Review procurement and actual intake",
+      "acceptance": "A scoped independent mechanism-review arrangement or budgeted procurement plan exists, and actual live form/attachments/terms are reconciled.",
+      "evidence": [
+        "reviews/GRANT_APPLICATION_DRAFT.md",
+        "reviews/GRANT_READINESS.md"
+      ],
+      "status": "pending",
+      "reason": "Reviewer arrangements undecided and linked form fields unavailable to text extraction; no completed audit universally required by this local rubric."
+    }
+  ],
+  "summary": {
+    "total": 12,
+    "ready": 8,
+    "pending": 4,
+    "readyPercent": 66.6667,
+    "remainingPercent": 33.3333,
+    "submitReady": false,
+    "engineeringPercent": null,
+    "finishDate": null,
+    "grantAwardProbability": null
+  },
+  "sources": [
+    {
+      "url": "https://developers.uniswap.org/docs/ecosystem/builder-support/get-funded",
+      "checkedOn": "2026-10-09",
+      "role": "Official visible funding guidance and application link; no eligibility guarantee."
+    },
+    {
+      "url": "https://www.uniswapfoundation.org/grants",
+      "checkedOn": "2026-10-09",
+      "role": "Portfolio context only."
+    },
+    {
+      "url": "https://share.hsforms.com/1fxQjPQTgTYmPwlYxxKlSGQsdca9",
+      "checkedOn": "2026-10-09",
+      "role": "Linked from official guidance; text extraction exposed no actual fields or terms. Not submitted."
+    }
+  ]
+}

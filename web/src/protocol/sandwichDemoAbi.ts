@@ -1,0 +1,29 @@
+// Generated subset of the local Foundry artifact for OtterSandwichDemo.sol.
+// Verified against contracts/out by the offline demo tests; keep in sync with the
+// contract, not by hand-editing values the compiler already knows.
+export const SANDWICH_DEMO_ABI = [
+  {"type":"function","name":"attackId","inputs":[],"outputs":[{"name":"","type":"bytes32","internalType":"PoolId"}],"stateMutability":"view"},
+  {"type":"function","name":"attemptOtterSwap","inputs":[],"outputs":[{"name":"blocked","type":"bool","internalType":"bool"}],"stateMutability":"nonpayable"},
+  {"type":"function","name":"batch","inputs":[],"outputs":[{"name":"batchId","type":"uint256","internalType":"uint256"},{"name":"victimOut","type":"uint256","internalType":"uint256"},{"name":"unfilledReturned","type":"uint256","internalType":"uint256"},{"name":"botSpotValue","type":"uint256","internalType":"uint256"},{"name":"burn","type":"uint256","internalType":"uint256"}],"stateMutability":"view"},
+  {"type":"function","name":"botSize","inputs":[],"outputs":[{"name":"","type":"uint256","internalType":"uint256"}],"stateMutability":"view"},
+  {"type":"function","name":"fairId","inputs":[],"outputs":[{"name":"","type":"bytes32","internalType":"PoolId"}],"stateMutability":"view"},
+  {"type":"function","name":"joinBatch","inputs":[],"outputs":[{"name":"batchId","type":"uint256","internalType":"uint256"}],"stateMutability":"nonpayable"},
+  {"type":"function","name":"otterId","inputs":[],"outputs":[{"name":"","type":"bytes32","internalType":"PoolId"}],"stateMutability":"view"},
+  {"type":"function","name":"otterSwapBlocked","inputs":[],"outputs":[{"name":"","type":"bool","internalType":"bool"}],"stateMutability":"view"},
+  {"type":"function","name":"otterSwapRevert","inputs":[],"outputs":[{"name":"","type":"bytes","internalType":"bytes"}],"stateMutability":"view"},
+  {"type":"function","name":"owner","inputs":[],"outputs":[{"name":"","type":"address","internalType":"address"}],"stateMutability":"view"},
+  {"type":"function","name":"phase","inputs":[],"outputs":[{"name":"","type":"uint8","internalType":"enum OtterSandwichDemo.Phase"}],"stateMutability":"view"},
+  {"type":"function","name":"runVanillaAttack","inputs":[],"outputs":[{"name":"","type":"tuple","internalType":"struct OtterSandwichDemo.SandwichReport","components":[{"name":"fairOut","type":"uint256","internalType":"uint256"},{"name":"sandwichedOut","type":"uint256","internalType":"uint256"},{"name":"searcherCapital","type":"uint256","internalType":"uint256"},{"name":"searcherProfit","type":"int256","internalType":"int256"},{"name":"victimLoss","type":"uint256","internalType":"uint256"}]}],"stateMutability":"nonpayable"},
+  {"type":"function","name":"sandwich","inputs":[],"outputs":[{"name":"fairOut","type":"uint256","internalType":"uint256"},{"name":"sandwichedOut","type":"uint256","internalType":"uint256"},{"name":"searcherCapital","type":"uint256","internalType":"uint256"},{"name":"searcherProfit","type":"int256","internalType":"int256"},{"name":"victimLoss","type":"uint256","internalType":"uint256"}],"stateMutability":"view"},
+  {"type":"function","name":"seedLiquidity","inputs":[],"outputs":[{"name":"","type":"uint128","internalType":"uint128"}],"stateMutability":"view"},
+  {"type":"function","name":"seedPlainPools","inputs":[],"outputs":[],"stateMutability":"nonpayable"},
+  {"type":"function","name":"settleBatch","inputs":[],"outputs":[{"name":"","type":"tuple","internalType":"struct OtterSandwichDemo.BatchReport","components":[{"name":"batchId","type":"uint256","internalType":"uint256"},{"name":"victimOut","type":"uint256","internalType":"uint256"},{"name":"unfilledReturned","type":"uint256","internalType":"uint256"},{"name":"botSpotValue","type":"uint256","internalType":"uint256"},{"name":"burn","type":"uint256","internalType":"uint256"}]}],"stateMutability":"nonpayable"},
+  {"type":"function","name":"settleEligibleAt","inputs":[],"outputs":[{"name":"at","type":"uint64","internalType":"uint64"},{"name":"isSolver","type":"bool","internalType":"bool"}],"stateMutability":"view"},
+  {"type":"function","name":"victimBatchId","inputs":[],"outputs":[{"name":"","type":"uint256","internalType":"uint256"}],"stateMutability":"view"},
+  {"type":"function","name":"victimSize","inputs":[],"outputs":[{"name":"","type":"uint256","internalType":"uint256"}],"stateMutability":"view"},
+  {"type":"event","name":"BatchJoined","inputs":[{"name":"poolId","type":"bytes32","indexed":true,"internalType":"PoolId"},{"name":"batchId","type":"uint256","indexed":true,"internalType":"uint256"}],"anonymous":false},
+  {"type":"event","name":"BatchSettled","inputs":[{"name":"batchId","type":"uint256","indexed":true,"internalType":"uint256"},{"name":"victimOut","type":"uint256","indexed":false,"internalType":"uint256"},{"name":"burn","type":"uint256","indexed":false,"internalType":"uint256"}],"anonymous":false},
+  {"type":"event","name":"OtterSwapRejected","inputs":[{"name":"reason","type":"bytes","indexed":false,"internalType":"bytes"}],"anonymous":false},
+  {"type":"event","name":"PlainPoolsSeeded","inputs":[{"name":"attackPool","type":"bytes32","indexed":false,"internalType":"PoolId"},{"name":"fairPool","type":"bytes32","indexed":false,"internalType":"PoolId"},{"name":"liquidity","type":"uint128","indexed":false,"internalType":"uint128"},{"name":"sqrtPriceX96","type":"uint160","indexed":false,"internalType":"uint160"}],"anonymous":false},
+  {"type":"event","name":"VanillaAttackMeasured","inputs":[{"name":"fairOut","type":"uint256","indexed":false,"internalType":"uint256"},{"name":"sandwichedOut","type":"uint256","indexed":false,"internalType":"uint256"},{"name":"searcherCapital","type":"uint256","indexed":false,"internalType":"uint256"},{"name":"searcherProfit","type":"int256","indexed":false,"internalType":"int256"}],"anonymous":false},
+] as const

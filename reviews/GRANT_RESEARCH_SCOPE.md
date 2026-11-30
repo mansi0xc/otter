@@ -15,6 +15,15 @@ reusable offline check is supported by real-settlement comparisons; it supplies
 neither a selected incentive mechanism nor live-state authentication. See
 [the checkpoint report](./CHECKPOINT_4J.md) and current review runbook.
 
+Local 4T update, 9 October, starts from the user's `c01ec7d` 4S commit.
+[The claim register](./CLAIMS_AND_ACCEPTANCE.md) consolidates eighteen technical
+claims and acceptance obligations. [The editable application](./GRANT_APPLICATION_DRAFT.md)
+and [readiness checklist](./GRANT_READINESS.md) keep team, capacity, budget/rates,
+review procurement and final intake facts pending, as confirmed by the applicant.
+The checklist counts eight of twelve ready research-packet items; it is not an
+engineering percentage, official funding rubric or eligibility/award prediction.
+The old eight-week outline below remains conditional, not an agreed schedule.
+
 ## Proposed project and public benefit
 
 **Title:** Exact settlement and incentive research for Otter on Uniswap v4.
@@ -30,14 +39,13 @@ The public contribution is the extension analysis and implementation evidence.
 The source paper's theorem and algorithm belong to its authors. No priority,
 best-price, all-in profitability or universal MEV-resilience claim is made.
 
-Uniswap's current builder funding guidance includes research, tooling and product
-development, with documentation and impact evidence relevant to applications.
-This supports considering a research scope; it is not an eligibility decision
-or an award promise. [Official funding guidance](https://developers.uniswap.org/docs/ecosystem/builder-support/get-funded).
-The Foundation's portfolio includes research and security work, but a portfolio
-page does not establish an open call, current cohort terms or a scoring rubric.
-[Foundation grants portfolio](https://www.uniswapfoundation.org/grants).
-Confirm the current application route and terms before submission.
+Official [funding guidance](https://developers.uniswap.org/docs/ecosystem/builder-support/get-funded),
+rechecked 9 October, includes research and links a Foundation
+[application route](https://share.hsforms.com/1fxQjPQTgTYmPwlYxxKlSGQsdca9).
+The form's actual fields/terms were unavailable to text extraction. The
+[grants portfolio](https://www.uniswapfoundation.org/grants) is context, not an
+eligibility decision. Confirm intake fields/terms before submission; research
+scope fit is an inference, not promised funding.
 
 ## Why a production-readiness pitch would fail today
 

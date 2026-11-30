@@ -49,6 +49,14 @@ evaluation criteria and outstanding budget inputs. Neither an independent review
 nor a grant submission has occurred; [checkpoint 8A](./reviews/CHECKPOINT_8A.md)
 records the prepared packet and fresh evidence checks.
 
+The [claim register](./reviews/CLAIMS_AND_ACCEPTANCE.md) now consolidates the
+technical assumptions, scoped conflicts and G1–G4 acceptance obligations. An
+[editable research application](./reviews/GRANT_APPLICATION_DRAFT.md) and
+[readiness checklist](./reviews/GRANT_READINESS.md) distinguish packet preparation
+from protocol completion: eight of twelve local application checks are ready;
+applicant/team, delivery capacity, budget and review/intake facts remain pending.
+That count is not an official grant score, award probability or engineering ETA.
+
 The current settlement verifier accepts feasible allocations without enforcing
 the paper's canonical allocation/payments. Integer incentive guarantees
 remain unresolved. Opening LP rewards can also make an ask misreport profitable
@@ -116,6 +124,17 @@ Stated up front rather than buried:
 The current hook enforces the following integration rules:
 
 - **Batch-only swaps.** Only the configured settlement contract can swap.
+- **Sandwich demo.** `OtterSandwichDemo` performs the headline claim on-chain
+  rather than asserting it: it seeds two hookless v4 pools at the Otter pool's
+  own price and liquidity, runs front/victim/back against one, sends the
+  identical victim order straight at the Otter pool (the hook reverts it), then
+  submits both orders as a batch and records what the victim received. The
+  numbers are measured from token balances, and `npm`/`forge` never has to be
+  believed. This demonstrates the structural gate, not the disputed economics:
+  canonical allocation and integer incentives remain open, and the demo's attack
+  is the harness's unlimited-slippage "ceiling" case. See
+  `contracts/src/OtterSandwichDemo.sol` and
+  `contracts/script/DeploySandwichDemo.s.sol`.
 - **Authenticated LP custody.** Only the hook's dedicated vault can add, remove,
   or collect liquidity. Its position ledger authenticates each beneficial owner.
 - **Opening epoch records.** The first accepted order stores the pool key,

@@ -1,5 +1,6 @@
 import React from 'react'
 import { ETHERSCAN } from '@/config/contracts'
+import { VictimOutcomeHero } from './VictimOutcomeHero'
 import styles from './HomePage.module.css'
 
 interface HomePageProps {
@@ -51,16 +52,19 @@ export function HomePage({ onEnterDemo, onEnterSepolia }: HomePageProps) {
   return (
     <div className={styles.page}>
 
-      {/* ── Hero ── */}
+      {/* ── Hero: the measured claim, above the fold ── */}
+      <VictimOutcomeHero onEnterSepolia={onEnterSepolia} />
+
+      {/* ── Provenance and the route into the rest of the page ── */}
       <section className={styles.hero} aria-labelledby="hero-title">
         <div className={styles.heroInner}>
           <div className={styles.heroLogo}>
             <WaveLogo />
             <span className={styles.heroWordmark}>OTTER</span>
           </div>
-          <h1 id="hero-title" className={styles.heroTitle}>
+          <h2 id="hero-title" className={styles.heroTitle}>
             Researching MEV resilience<br />with Uniswap v4 batches
-          </h1>
+          </h2>
           <p className={styles.heroSub}>
             A Uniswap v4 hook implementation of{' '}
             <em>Otter: A Provably MEV-Resilient Automated Market Maker via Surplus Redistribution</em>{' '}

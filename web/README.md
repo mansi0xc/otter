@@ -18,6 +18,53 @@ The temporary build destination avoids changing the repository's tracked legacy
 `dist/` output. Updating or publishing that output needs a separate release.
 Do not present it as the hardened wallet build.
 
+## The sandwich demo panel
+
+`SandwichDemoPanel` sits on the Sepolia pane and drives `OtterSandwichDemo`:
+seed two plain pools, measure the sandwich, send the identical order straight at
+the Otter pool (the hook reverts it), join the batch, settle. Every number is a
+measured token balance and links to its transaction.
+
+It is configured by `src/config/sandwichDemo.json`, **separately** from the
+wallet manifest. That is deliberate: the wallet manifest gates user funds and is
+`null` until a reviewed deployment exists; the demo only moves its own
+pre-funded float. It still fails closed — `{"demo": null}` renders an explanation
+naming the contract, the deploy script and the file to fill in, and offers no
+actions.
+
+Deploy with `contracts/script/DeploySandwichDemo.s.sol`, then fill in:
+
+```json
+{
+  "demo": {
+    "chainId": 11155111,
+    "address": "<OtterSandwichDemo>",
+    "owner": "<deployer, the only account that can advance the flow>",
+    "poolManager": "<v4 PoolManager>",
+    "orderBook": "<OtterOrderBook>",
+    "settlement": "<OtterSettlement>",
+    "hook": "<OtterHook>",
+    "poolId": "<nonzero bytes32 pool ID>",
+    "assets": [
+      {"address": "<currency0>", "symbol": "OTA", "decimals": 18},
+      {"address": "<currency1>", "symbol": "OTB", "decimals": 18}
+    ]
+  }
+}
+```
+
+All six addresses must be distinct, and the assets must be in currency0/currency1
+order. `src/protocol/sandwichDemoAbi.ts` is a hand-kept ABI subset;
+`test/sandwichDemoAbi.test.ts` fails if it drifts from the compiled Foundry
+artifact, so do not edit it by hand.
+
+The panel states what the demo does and does not show. The structural claim —
+no ordinary caller can swap in an Otter pool — is measured. The economic claim is
+not: the plain-pool attack is the unlimited-slippage case, so it is an upper
+bound on extraction, and the batch residual is one seller's rounding rather than
+competitive pivot surplus. See [checkpoint 4T](../reviews/CHECKPOINT_4T.md) for the
+research gates this does not close.
+
 ## Configuring a future research deployment
 
 Deploying or operating a public instance is a separate step. Do not copy the
@@ -55,6 +102,27 @@ or the hash of an arbitrary artifact before deployment. The manifest is the
 local trust anchor and must come from independently reviewed deployment evidence;
 observing a hash from an untrusted address and copying it supplies no assurance.
 There is no environment-variable fallback or wallet-entered deployment selector.
+
+Generate it from a real broadcast run rather than by hand:
+
+```sh
+# from contracts/: deploy and broadcast as usual, note the pool id in the log
+cd contracts && forge script script/Deploy.s.sol --rpc-url $RPC_URL --broadcast --verify
+
+# from the repository root: read deployed bytecode and write the manifest
+node web/scripts/manifest.mjs --rpc-url $RPC_URL --pool-id 0x…
+```
+
+The generator reads `eth_getCode` for every role, so `runtimeHash` is the code
+the chain will actually run — the artifact hash differs for every contract that
+sets an immutable in its constructor, and pasting it produces a manifest that
+fails closed with a message that reads like a wrong address. It also refuses a
+non-Sepolia run, missing bytecode, an unregistered pool and a zero policy hash
+instead of writing a manifest that looks valid. It cannot make a deployment
+reviewed; review the addresses and bytecode, then commit the result.
+
+`test/manifestScript.test.ts` drives the script against a fake RPC, so its
+wiring is tested rather than assumed.
 
 Each action checks the RPC chain, all four code fingerprints, book domain/type
 and snapshot version, pool registration/currencies/configuration/guard/policy,

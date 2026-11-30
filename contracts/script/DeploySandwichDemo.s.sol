@@ -1,0 +1,133 @@
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.26;
+
+import {Script, console2} from "forge-std/Script.sol";
+import {IPoolManager} from "@uniswap/v4-core/src/interfaces/IPoolManager.sol";
+import {IHooks} from "@uniswap/v4-core/src/interfaces/IHooks.sol";
+import {PoolKey} from "@uniswap/v4-core/src/types/PoolKey.sol";
+import {PoolId, PoolIdLibrary} from "@uniswap/v4-core/src/types/PoolId.sol";
+import {Currency} from "@uniswap/v4-core/src/types/Currency.sol";
+import {TickMath} from "@uniswap/v4-core/src/libraries/TickMath.sol";
+import {SqrtPriceMath} from "@uniswap/v4-core/src/libraries/SqrtPriceMath.sol";
+import {StateLibrary} from "@uniswap/v4-core/src/libraries/StateLibrary.sol";
+import {ERC20} from "solmate/src/tokens/ERC20.sol";
+import {SafeTransferLib} from "solmate/src/utils/SafeTransferLib.sol";
+
+import {OtterSandwichDemo} from "../src/OtterSandwichDemo.sol";
+import {OtterOrderBook} from "../src/OtterOrderBook.sol";
+import {OtterSettlement} from "../src/OtterSettlement.sol";
+
+/// @title DeploySandwichDemo
+/// @notice Deploys `OtterSandwichDemo` against an existing Otter deployment and
+///         funds it, so the demo is a running contract rather than a test.
+///
+///   forge script script/DeploySandwichDemo.s.sol \
+///     --rpc-url $RPC_URL --broadcast -vvvv
+///
+/// Required env:
+///   PRIVATE_KEY   the demo's owner. Holds the whole demo float.
+///   POOL_MANAGER  the v4 PoolManager the existing stack uses
+///   ORDER_BOOK    existing OtterOrderBook
+///   SETTLEMENT    existing OtterSettlement
+///   HOOK          existing OtterHook (its pool is the one being protected)
+///
+/// Optional env:
+///   TICK_SPACING       the Otter pool's tick spacing. Default 1.
+///   FEE                the Otter pool's fee. Default 0; the mechanism requires it.
+///   VICTIM_SIZE        the trade being attacked, currency0 raw units. Default 50e18.
+///   BOT_SIZE           the searcher's opposite-side order. Default 10e18.
+///   LIQUIDITY          full-range liquidity mirrored into each plain pool. 1e21.
+///   SQRT_PRICE_X96     the Otter pool's price if it has not been initialized yet.
+///
+/// The demo owns its float. Nothing here pulls from the deployer after the single
+/// funding transfer at the end, so the amounts that can move are fixed and
+/// inspectable before anyone calls it.
+contract DeploySandwichDemo is Script {
+    using PoolIdLibrary for PoolKey;
+    using StateLibrary for IPoolManager;
+
+    uint160 constant SQRT_PRICE_1_1 = 79228162514264337593543950336;
+    int24 constant LO = -887272;
+    int24 constant HI = 887272;
+
+    function run() external {
+        address pmAddress = vm.envAddress("POOL_MANAGER");
+        require(pmAddress.code.length > 0, "no code at POOL_MANAGER");
+        IPoolManager manager = IPoolManager(pmAddress);
+
+        OtterOrderBook book = OtterOrderBook(vm.envAddress("ORDER_BOOK"));
+        // Settlement has a payable receive(), so address -> contract needs an
+        // explicit payable cast in 0.8.26.
+        OtterSettlement settlement = OtterSettlement(payable(vm.envAddress("SETTLEMENT")));
+        IHooks hook = IHooks(vm.envAddress("HOOK"));
+        require(address(book).code.length > 0, "no code at ORDER_BOOK");
+        require(address(settlement).code.length > 0, "no code at SETTLEMENT");
+        require(address(hook).code.length > 0, "no code at HOOK");
+
+        require(address(settlement.poolManager()) == pmAddress, "settlement/manager mismatch");
+        require(address(settlement.orderBook()) == address(book), "settlement/book mismatch");
+
+        int24 tickSpacing = int24(int256(vm.envOr("TICK_SPACING", uint256(1))));
+        uint24 fee = uint24(vm.envOr("FEE", uint256(0)));
+        uint256 victimSize = vm.envOr("VICTIM_SIZE", uint256(50e18));
+        uint256 botSize = vm.envOr("BOT_SIZE", uint256(10e18));
+        uint128 liquidity = uint128(vm.envOr("LIQUIDITY", uint256(1e21)));
+
+        PoolKey memory key = PoolKey({
+            currency0: Currency.wrap(vm.envAddress("TOKEN0")),
+            currency1: Currency.wrap(vm.envAddress("TOKEN1")),
+            fee: fee,
+            tickSpacing: tickSpacing,
+            hooks: hook
+        });
+        PoolId id = key.toId();
+
+        (uint160 sqrtPriceX96,,,) = manager.getSlot0(id);
+        if (sqrtPriceX96 == 0) {
+            sqrtPriceX96 = uint160(vm.envOr("SQRT_PRICE_X96", uint256(SQRT_PRICE_1_1)));
+        }
+        require(sqrtPriceX96 != 0, "Otter pool not initialized");
+
+        uint256 amount0 = SqrtPriceMath.getAmount0Delta(
+            sqrtPriceX96, TickMath.getSqrtPriceAtTick(HI), liquidity, true
+        );
+        uint256 amount1 = SqrtPriceMath.getAmount1Delta(
+            TickMath.getSqrtPriceAtTick(LO), sqrtPriceX96, liquidity, true
+        );
+        // Two plain pools, plus the victim and the searcher's escrow.
+        uint256 fund0 = amount0 * 2 + victimSize;
+        uint256 fund1 = amount1 * 2 + botSize;
+
+        uint256 privateKey = vm.envUint("PRIVATE_KEY");
+        address deployer = vm.addr(privateKey);
+
+        require(ERC20(Currency.unwrap(key.currency0)).balanceOf(deployer) >= fund0, "insufficient currency0 float");
+        require(ERC20(Currency.unwrap(key.currency1)).balanceOf(deployer) >= fund1, "insufficient currency1 float");
+
+        vm.startBroadcast(privateKey);
+        OtterSandwichDemo demo =
+            new OtterSandwichDemo(manager, book, settlement, key, victimSize, botSize, liquidity);
+        SafeTransferLib.safeTransfer(ERC20(Currency.unwrap(key.currency0)), address(demo), fund0);
+        SafeTransferLib.safeTransfer(ERC20(Currency.unwrap(key.currency1)), address(demo), fund1);
+        vm.stopBroadcast();
+
+        console2.log("=== OtterSandwichDemo deployed ===");
+        console2.log("chainId        ", block.chainid);
+        console2.log("OtterSandwichDemo", address(demo));
+        console2.log("owner          ", deployer);
+        console2.log("PoolManager    ", pmAddress);
+        console2.log("OtterOrderBook ", address(book));
+        console2.log("OtterSettlement", address(settlement));
+        console2.log("OtterHook      ", address(hook));
+        console2.log("currency0      ", Currency.unwrap(key.currency0));
+        console2.log("currency1      ", Currency.unwrap(key.currency1));
+        console2.logBytes32(PoolId.unwrap(id));
+        console2.log("sqrtPriceX96   ", sqrtPriceX96);
+        console2.log("seeded amount0 ", amount0);
+        console2.log("seeded amount1 ", amount1);
+        console2.log("victim size    ", victimSize);
+        console2.log("bot size       ", botSize);
+        console2.log("float0         ", fund0);
+        console2.log("float1         ", fund1);
+    }
+}

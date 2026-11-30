@@ -846,7 +846,7 @@ those responses even without delivery bounds. Constant-fill finite certificates,
 delivery-only failures and unavailable funding due to other minima are distinct.
 The adapter does not choose a new rule or prove complete incentives.
 
-**4S is pending the user's commit.** Its exact handoff is in the checkpoint
+**4S was committed by the user as `c01ec7d`; the tree was clean before 4T.** Its exact handoff is in the checkpoint
 report. [Completion status](./COMPLETION_STATUS.md) assesses the critical path:
 local custody/execution/recovery foundations are implemented and tested, while
 G1–G4, canonical verification, concentrated auctions, external reviews, live
@@ -865,3 +865,34 @@ separate 297-file snapshot retains the frozen 4R selection and adds the inspecto
 and Node tests; four old selected files differ and earlier manifests remain
 frozen. The Solidity import closure remains 97. No production numerical rules,
 wallet action/configuration, saved economics or dependency pins are changed.
+
+
+## Checkpoint 4T: claim acceptance and research-grant readiness
+
+[The claim register](./CLAIMS_AND_ACCEPTANCE.md) consolidates eighteen properties
+with assumptions, evidence/status and acceptance conditions. The joint G1–G4
+obligations remain open; the decision is to retain a research prototype until a
+complete compatible rule or a precisely scoped incompatibility argument is
+reviewed. No mechanism, asset/valuation/minimum restriction or weaker guarantee
+is selected. Existing 4S runtime/test/economic bytes are unchanged.
+
+[The application draft](./GRANT_APPLICATION_DRAFT.md) supplies reusable research
+narrative and future deliverables without inventing applicant, owner, capacity,
+budget/rate or reviewer facts. The applicant confirmed those are undecided.
+[The readiness register](./GRANT_READINESS.md) counts eight of twelve local
+research-packet checks ready and four pending, or 33.3% of checklist items left.
+This is an equal-count preparation measure, not total engineering effort,
+Foundation scoring or grant probability. Business details matter before
+submission but do not prevent continuing local research. The public official
+funding link was checked; actual form fields/terms remain unverified.
+
+Fresh validation is selected-content identity, source/evidence/link mapping,
+claim/checklist completeness/arithmetic and exact handoff preservation. No
+runtime suite or benchmark is rerun for documentation-only changes. The separate
+298-file snapshot retains all 297 4S bytes unchanged and adds the claim register;
+all earlier manifests remain frozen. **4T is pending the user's commit.** See
+[the checkpoint report](./CHECKPOINT_4T.md) for checks and the exact handoff.
+Continue with a named compatibility obligation/concrete mechanism proposal;
+then, once G1–G4 pass, implement measured canonical verification and concentrated
+auctions. Local packet readiness is not closure of those gates or step 8's final
+submission/economic evidence, and no external contact/submission is authorized.

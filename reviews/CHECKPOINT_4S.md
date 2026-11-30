@@ -2,9 +2,10 @@
 
 Prepared 8 October 2026. Starting commit:
 `b25bea017f07b37f9a64b24912dc825ebbeb3dec`. The tree was clean, and 4R was
-committed by the user. Status: **local diagnostics verified; waiting for the
-user's commit**. No Git staging/commit, production rule or external action was
-performed in this checkpoint.
+committed by the user. Status: **committed by the user as
+`c01ec7d37016d55f8346e5b2c769ec513503ee79`; the tree was clean before 4T**.
+No Git staging/commit was performed by the assistant, and no production rule or
+external action was performed in this checkpoint.
 
 ## Outcome
 

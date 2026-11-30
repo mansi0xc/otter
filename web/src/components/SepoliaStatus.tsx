@@ -4,11 +4,13 @@ import { OrderComposer } from './OrderComposer'
 import { RecoveryPanel } from './RecoveryPanel'
 import { LiquidityExitPanel } from './LiquidityExitPanel'
 import { TransactionHistoryPanel } from './TransactionHistoryPanel'
+import { SandwichDemoPanel } from './SandwichDemoPanel'
 import styles from './SepoliaStatus.module.css'
 export function SepoliaStatus() {
   const { status, loading, error } = useBatchStatus()
   return <div className={styles.wrap}>
     <div className={styles.disclaimer}><span><strong>Research prototype.</strong> Canonical payments and joint trader/LP incentives remain unresolved. The guided demo uses historical fixtures. Wallet writes require a configured version 2 deployment; no public solver is running.</span></div>
+    <SandwichDemoPanel />
     {deployment && <div className={styles.batchInfo}>
       <div className={styles.batchRow}><span className={styles.batchLabel}>Current stored epoch</span><span className={styles.batchVal}>{loading ? 'Reading…' : status?.epoch.toString() ?? 'Unavailable'}</span></div>
       {status && <>

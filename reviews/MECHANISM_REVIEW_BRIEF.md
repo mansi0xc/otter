@@ -113,6 +113,16 @@ other-minimum deficits leave funded analysis unavailable. No participant/rule/
 representation change is selected. See [4S](./CHECKPOINT_4S.md) and
 [completion status](./COMPLETION_STATUS.md); G1–G4 remain open.
 
+Local 4T update starts from the user-created `c01ec7d` 4S commit.
+[The claim register](./CLAIMS_AND_ACCEPTANCE.md) maps eighteen properties to
+quantifiers, evidence, limits and joint acceptance obligations. It preserves the
+paper's net-flow utility and isolates the one-sided research hypotheses. The
+[research application draft](./GRANT_APPLICATION_DRAFT.md) and
+[readiness checklist](./GRANT_READINESS.md) retain undecided business facts and
+unverified live-form details. No new runtime experiment or gate closure is
+claimed. The next mechanism artifact is a complete proposal or scoped negative
+argument, not another unnamed variant.
+
 ## Decision the review must support
 
 Determine whether a useful v4 mechanism can meet the requested incentive targets
@@ -270,7 +280,7 @@ scope and compensation; do not label internal tests as independent review.
 
 Use the full repository with submodules populated. The selected evidence files
 and their Solidity import closure are hashed in
-[EVIDENCE_MANIFEST_4S.json](./EVIDENCE_MANIFEST_4S.json). That manifest records the
+[EVIDENCE_MANIFEST_4T.json](./EVIDENCE_MANIFEST_4T.json). That manifest records the
 pre-patch baseline, local checkpoint, dependency commits and observed tools.
 It identifies the post-patch selected bytes and does not hash this brief or later
 status edits, authenticate an author, inspect unlisted files, or certify safety.
@@ -280,7 +290,7 @@ relying on submodule HEAD alone. Review the verifier before running it.
 From the repository root, with the already available tools:
 
 ```sh
-python3 reviews/verify_evidence.py --root . --manifest reviews/EVIDENCE_MANIFEST_4S.json
+python3 reviews/verify_evidence.py --root . --manifest reviews/EVIDENCE_MANIFEST_4T.json
 ```
 
 From `solver/`:
@@ -561,3 +571,12 @@ menu tests are added; all 41 old contract tests pass. The import closure remains
 97 files. Native test setup optionally accepts liquidity and the research helper
 optionally accepts its declared down limit; defaults and production behavior are
 unchanged. See the checkpoint report for the exact 15-file commit handoff.
+
+
+The 4S selected bytes remain unchanged in 4T. The separate 4T snapshot retains
+those 297 files and adds the claim register, for 298 selected files. Mutable
+application/readiness/status documents are excluded; their checklist and links
+are validated separately. Earlier manifests remain byte-for-byte frozen. Fresh
+4T validation is identity/documentation only; 4S runtime test results stay
+historical. No new contract, solver, wallet, build, benchmark or external action
+is claimed. [Checkpoint 4T](./CHECKPOINT_4T.md) records the exact handoff.

@@ -920,3 +920,21 @@ caller authenticated. No production allocator, numerical source, valuation,
 budget/minimum, payment asset, reward policy, UI action or concentrated gate
 changes. G1–G4 remain unresolved. [Completion status](./COMPLETION_STATUS.md)
 records the critical path and separates a research-grant packet from readiness.
+
+
+Checkpoint 4S was committed by the user as `c01ec7d`; the tree was clean before
+4T. [The claim register](./CLAIMS_AND_ACCEPTANCE.md) consolidates eighteen
+properties and records the implementation decision: remain a research prototype
+while G1–G4 lack a complete compatible rule and acceptance evidence. Its model
+contract preserves net controlled-identity utility, original raw units/values,
+per-record signed minima and the native/concentrated target; scoped finite
+one-sided evidence does not imply the full strategy-space guarantees.
+
+[Research-packet readiness](./GRANT_READINESS.md) is measured separately: eight
+of twelve local preparation checks ready, four business/review/intake checks
+pending. The applicant confirmed those facts are undecided. That count is not
+an engineering percentage, grant scoring or production acceptance. No runtime,
+asset/valuation/minimum/reward, UI/configuration or gate changes are made. The
+next mechanism artifact must state a complete compatible proposal or precisely
+scoped incompatibility result before canonical integration. [4T](./CHECKPOINT_4T.md)
+records documentation/identity validation and the user-created commit handoff.

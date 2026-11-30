@@ -1,14 +1,17 @@
 # Otter completion status
 
-Prepared 8 October 2026. Checkpoint 4R was committed by the user as
-`b25bea017f07b37f9a64b24912dc825ebbeb3dec`; checkpoint 4S is local work pending
-that user's review and commit. This is an assessment against the requested
-paper-preserving native/concentrated project, not a grant eligibility decision.
+Prepared 8 October; updated 9 October 2026. Checkpoint 4S was committed by the
+user as `c01ec7d37016d55f8346e5b2c769ec513503ee79`. Checkpoint 4T prepares the
+claim register and research-application packet, pending the user's commit.
+This is an assessment against the requested paper-preserving native/concentrated project, not a grant eligibility decision.
 
 **The local safety and evidence foundations are substantial. A complete
 mechanism is still unresolved, so Otter is several major phases from production
 readiness. A candid research-grant application is a closer target.** No credible
-percentage or finish date follows from the number of commits or passing tests.
+percentage of remaining production effort or finish date follows from the number of commits or passing tests. The separate
+[research-packet checklist](./GRANT_READINESS.md) now has eight of twelve items
+ready and four pending: **33.3% of local preparation items remain**, with equal
+count weights. That does not measure engineering effort or award probability.
 The critical path depends on whether the intended guarantees can hold together
 in actual integer assets and range liquidity under an explicit utility model.
 
@@ -46,19 +49,20 @@ possible research deliverables. The packet can describe completed safety work
 and the precise unresolved questions without promising launch or profitability.
 
 Still missing are the real applicant/team facts, accountable owners and
-availability, itemized effort/rates/requested amount, an independent reviewer and
-quote/conflict disclosures, publication/access permissions, and verified current
-program route/terms. Those facts cannot be invented from the codebase. Its
+availability, itemized effort/rates/requested amount, independent review arrangements or a
+budgeted procurement plan with conflict/publication terms, sharing permissions,
+and final verification of actual intake fields/terms. Those facts cannot be invented from the codebase. Its
 historical provisional **eight-week research schedule is conditional planning,
 not a current estimate for finishing Otter or a delivery commitment**. No award,
 program fit, application submission or reviewer arrangement is established.
 
 ## How to stop an open-ended test loop
 
-The next research deliverable should consolidate the fixed assumptions, proven
-local conflicts and unresolved obligations into a claim matrix and an
-implementation decision. Each further experiment should answer a named open
-obligation or test a concrete compatible proposal; increasing test counts is not
+The [claim register](./CLAIMS_AND_ACCEPTANCE.md) now consolidates the fixed
+assumptions, proven local conflicts and unresolved obligations with an explicit
+acceptance decision. The next research deliverable should be a complete
+compatible proposal or precisely scoped incompatibility argument. Each further
+experiment should answer a named open obligation or test a concrete compatible proposal; increasing test counts is not
 mechanism progress by itself. Production integration must wait for the gates,
 or the research output must precisely explain which requirements conflict and
 present alternatives for an explicit product decision.
@@ -67,5 +71,9 @@ The user's preference remains to preserve the paper's intended guarantees.
 This status selects no weaker incentive claim, revised valuation, payment asset,
 minimum/budget/report restriction, participant policy or subsidy. No external
 contact, funding application, deployment or Git commit has been performed here.
-See [4S](./CHECKPOINT_4S.md) for the next bounded report-response result and its
-exact evidence/handoff.
+See [4S](./CHECKPOINT_4S.md) for the bounded report-response result and
+[4T](./CHECKPOINT_4T.md) for the claim/readiness consolidation. The applicant
+confirmed on 9 October that team, availability, budget/rates and reviewer
+arrangements remain undecided. [The editable draft](./GRANT_APPLICATION_DRAFT.md)
+keeps those fields pending; technical research can continue before they are
+chosen. Those facts and final intake reconciliation matter before submission.
