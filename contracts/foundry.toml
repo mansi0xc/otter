@@ -23,3 +23,16 @@ gas_limit = "100000000000"
 
 [profile.default.fuzz]
 runs = 512
+
+# Invariant bounds are configuration, not CLI flags: this Forge version has no
+# --invariant-runs/--invariant-depth. `depth` is the number of calls per run, so
+# runs x depth is the sequence budget for each invariant.
+[profile.default.invariant]
+runs = 256
+depth = 128
+
+# CI uses a smaller budget so a pull request finishes quickly; the default above
+# is what a local full run uses.
+[profile.ci.invariant]
+runs = 64
+depth = 64

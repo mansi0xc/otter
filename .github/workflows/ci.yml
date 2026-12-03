@@ -1,0 +1,75 @@
+name: ci
+
+# Offline verification. No RPC, no keys, no deployment.
+#
+# The FFI-heavy suites are excluded rather than removed: they shell out to Node
+# for cross-language comparisons and need a pinned toolchain this runner does not
+# provide. Running them here would fail for environment reasons and teach nothing,
+# so the split is explicit instead of a flaky green.
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  solver:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: solver
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      # No npm install: the solver suite is intentionally dependency-free and runs
+      # on Node's TypeScript strip support.
+      - name: solver property and research tests
+        run: npm test --silent
+      - name: receipts and ledgers regenerate byte-identically
+        run: |
+          npm run receipt --silent
+          npm run ledger --silent
+          git diff --exit-code ../fixtures/receipt.json ../fixtures/canonicality-ledger.json
+
+  contracts:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      # Suites that shell out to Node via `vm.ffi` need a pinned Node toolchain and
+      # the FFI bridge in contracts/test/utils. They are excluded by NAME, not by
+      # hoping `--no-match-contract` covers them: this list is every suite that
+      # calls vm.ffi, so a clean runner cannot hit one by accident. Run them locally.
+      - name: core suites (FFI suites excluded)
+        run: |
+          forge test --offline --fuzz-runs 32 \
+            --no-match-contract 'GasCurveTest|SandwichHarness|OtterExecutionReference|OtterMinimumOutput|OtterOpeningExecution|OtterRewardMath|OtterSnapshotReader|OtterWalletEncoding'
+      - name: book solvency invariant
+        # Bounds come from [profile.ci.invariant] in foundry.toml. Passing
+        # --invariant-runs here would be rejected: this Forge version has no such
+        # flag, and --fuzz-runs does not configure invariant runs either.
+        run: FOUNDRY_PROFILE=ci forge test --offline --match-contract OtterOrderBookInvariantTest
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --no-audit --no-fund
+      - name: typecheck and unit tests
+        run: |
+          npx tsc --noEmit
+          npm test --silent
