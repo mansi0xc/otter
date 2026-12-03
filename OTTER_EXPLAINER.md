@@ -119,9 +119,17 @@ Consequences:
   cannot turn a callback on later by mistake).
 
 **Otter's switches:** `beforeSwap` (0x80) + `beforeAddLiquidity` (0x800) +
-`beforeRemoveLiquidity` (0x200) + `beforeDonate` (0x20) = **0x0A20**. So Otter's
-hook address must end in `...0A20` in its low bits. That is a great detail to
-drop in a pitch — it proves you understand the mechanism, not just the buzzword.
+`beforeRemoveLiquidity` (0x200) + `beforeDonate` (0x20) = **0x0AA0**. The current
+deploy script also mines `beforeInitialize` (0x2000), for a total of **0x2AA0**.
+That is a great detail to drop in a pitch — it proves you understand the
+mechanism, not just the buzzword.
+
+**Historical note worth knowing before you quote an address.** The September
+2026 Sepolia hook is at `0xa4eb62f1A79856b030ce08B4A4E95fDd22C64a80`, whose low
+14 bits are `0x0A80` — swap, add and remove liquidity, **no** before-donate. That
+instance predates the donation ceiling, so `MAX_UNCOLLECTED_DONATIONS` was never
+enforced there. An earlier revision of this file printed the sum as `0x0A20`,
+which is neither the four-flag total nor the deployed value.
 
 ### 1.4 ERC-6909 in plain English
 
@@ -507,7 +515,7 @@ Three groups benefit, in theory:
 
 ### 6.4 How it compares to existing systems
 
-Batch/order-flow systems already exist: CoW Swap, 1inch Fusion, UniswapX. Their
+Batch/order-flow systems already exist. Their
 common pattern is an off-chain auction with a trusted solver and on-chain
 settlement. Otter's distinction is that the **batch mechanism is defined and
 verified inside the AMM on v4**, and the surplus is **redistributed to the LPs
@@ -616,7 +624,7 @@ identified open research problem," you are credible and fundable.
 A batch-auction AMM on Uniswap v4 that redistributes MEV surplus to liquidity
 providers, built as a research prototype of an academic paper.
 
-**Q: Why not just use CoW Swap or UniswapX?**
+**Q: Why not just use an existing batch/order-flow system?**
 Those are off-chain auctions with a trusted solver. Otter defines the batch
 mechanism inside the AMM and verifies it on-chain, and routes surplus to the LPs
 who were present. Comparative economic evidence is still pending — that is part

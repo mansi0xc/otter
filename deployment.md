@@ -19,7 +19,7 @@ endpoint is recorded here.
 | Otter Test B (`OTB`) | [`0xe934ab08488a89aEb491c5425D11AdCC44ac12e3`](https://sepolia.etherscan.io/address/0xe934ab08488a89aEb491c5425D11AdCC44ac12e3) | Newly deployed mintable demo token; pool `currency1`. |
 | OtterOrderBook | [`0x8152DA3f2affDa3d233b0BDF8BF77e0bCeBA32cf`](https://sepolia.etherscan.io/address/0x8152DA3f2affDa3d233b0BDF8BF77e0bCeBA32cf) | Verified source. Window: 60 seconds; refund delay: 900 seconds. |
 | OtterSettlement | [`0x476943E2399d135B5e1F8497A4Dc50564886F1F5`](https://sepolia.etherscan.io/address/0x476943E2399d135B5e1F8497A4Dc50564886F1F5) | Verified source. Exclusivity window: 300 seconds. |
-| OtterHook | [`0xa4eb62f1A79856b030ce08B4A4E95fDd22C64a80`](https://sepolia.etherscan.io/address/0xa4eb62f1A79856b030ce08B4A4E95fDd22C64a80) | Verified source. CREATE2 address encodes `beforeSwap`, `beforeAddLiquidity`, and `beforeRemoveLiquidity` permissions. |
+| OtterHook | [`0xa4eb62f1A79856b030ce08B4A4E95fDd22C64a80`](https://sepolia.etherscan.io/address/0xa4eb62f1A79856b030ce08B4A4E95fDd22C64a80) | Verified source. CREATE2 address encodes `beforeSwap`, `beforeAddLiquidity`, and `beforeRemoveLiquidity` permissions only — low 14 bits `0x0A80`. |
 | PoolModifyLiquidityTest | [`0x9F3F36097B6C9193439962096A6E1ef1A6ee1912`](https://sepolia.etherscan.io/address/0x9F3F36097B6C9193439962096A6E1ef1A6ee1912) | Newly deployed Uniswap v4 test router used only to seed demo liquidity. |
 
 ## Libraries with no standalone address
@@ -33,6 +33,21 @@ There is therefore no `OtterMath` address to list or call independently.
 
 `OtterPoolMath` follows the same pattern: it is an internal helper library
 compiled into `OtterHook`, not an independently deployed contract.
+
+## Status of this instance
+
+**Superseded — do not present as the current build.** Later work added a
+`beforeInitialize` gate, a `beforeDonate` ceiling and a concentrated-custody
+restriction that this address does not carry. Two consequences follow from the
+address bits above:
+
+- It has no before-donate callback, so `MAX_UNCOLLECTED_DONATIONS` is inert here.
+- It has no before-initialize callback, so its pool could have been initialized
+  by any account before this deployment did so.
+
+The vault for this pool is also immutable and tied to this hook, so the
+availability restrictions cannot be retrofitted: a fix requires a new hook, a
+new vault and therefore a new pool. The next deployment mines `0x2AA0`.
 
 ## Pool configuration
 
