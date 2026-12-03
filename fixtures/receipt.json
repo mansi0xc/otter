@@ -1,0 +1,81 @@
+{
+  "schema": "OtterBatchReceipt/v1",
+  "note": "solver-chosen outcome; the verifier accepts this as FEASIBLE, not canonical",
+  "digestAlgorithm": "sha256",
+  "generatedBy": "solver/src/receipt-cli.ts",
+  "sourceFixture": "demo-batch.json",
+  "sourceGeneratedBy": "solver/src/demo-cli.ts",
+  "batch": {
+    "orderCount": 6,
+    "dominantSellsCurrency0": true,
+    "dominantOrders": 4,
+    "totalIn": "48951694730425268361",
+    "available": "47634923900704500413",
+    "submittedPaid": "46379874016428196083",
+    "surplus": "1255049884276304330"
+  },
+  "verification": {
+    "accepted": true,
+    "code": 0,
+    "error": "accept",
+    "failedIndex": null
+  },
+  "solverDiscretion": {
+    "label": "verifier-accepted range, not maximum extractable",
+    "totalLow": "44025076099295499576",
+    "totalHigh": "46684416621722623532",
+    "band": "2659340522427123956",
+    "submittedWithinBand": true,
+    "perOrder": [
+      {
+        "index": 0,
+        "filled": "30000000000000000000",
+        "submitted": "28426678995880866594",
+        "irFloor": "26400000000000000000",
+        "spotCap": "30000000000000000000",
+        "marginalCap": "28731221601175294043",
+        "acceptedLow": "26400000000000000000",
+        "acceptedHigh": "28731221601175294043",
+        "width": "2331221601175294043"
+      },
+      {
+        "index": 1,
+        "filled": "18951694730425268361",
+        "submitted": "17953195020547329489",
+        "irFloor": "17625076099295499576",
+        "spotCap": "18951694730425268361",
+        "marginalCap": "17953195020547329489",
+        "acceptedLow": "17625076099295499576",
+        "acceptedHigh": "17953195020547329489",
+        "width": "328118921251829913"
+      },
+      {
+        "index": 2,
+        "filled": "0",
+        "submitted": "0",
+        "irFloor": "0",
+        "spotCap": "0",
+        "marginalCap": "0",
+        "acceptedLow": "0",
+        "acceptedHigh": "0",
+        "width": "0"
+      },
+      {
+        "index": 3,
+        "filled": "0",
+        "submitted": "0",
+        "irFloor": "0",
+        "spotCap": "0",
+        "marginalCap": "0",
+        "acceptedLow": "0",
+        "acceptedHigh": "0",
+        "width": "0"
+      }
+    ]
+  },
+  "absent": {
+    "openingLpAttribution": "requires a captured opening snapshot; the web pane uses a labelled fixture roster",
+    "gas": "requires a real transaction; not derivable from a solved batch"
+  },
+  "digest": "0x0ce7abd69406a100802cc18f20801ee654d015cb1554060bb2d5435d3e6ec3c6"
+}
