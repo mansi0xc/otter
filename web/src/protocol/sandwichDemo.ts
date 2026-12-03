@@ -22,6 +22,8 @@ export interface BatchReport {
   unfilledReturned: bigint
   botSpotValue: bigint
   burn: bigint
+  /// true when the epoch expired and the demo refunded instead of settling
+  expired: boolean
 }
 
 export interface DemoState {
@@ -58,7 +60,7 @@ export async function readDemo(io: Transport, d: SandwichDemoConfig): Promise<De
   const report = (v: readonly bigint[]): SandwichReport =>
     ({ fairOut: v[0], sandwichedOut: v[1], searcherCapital: v[2], searcherProfit: v[3], victimLoss: v[4] })
   const batchReport = (v: readonly bigint[]): BatchReport =>
-    ({ batchId: v[0], victimOut: v[1], unfilledReturned: v[2], botSpotValue: v[3], burn: v[4] })
+    ({ batchId: v[0], victimOut: v[1], unfilledReturned: v[2], botSpotValue: v[3], burn: v[4], expired: v[5] === 1n })
   return {
     phase, sandwich: report(sandwich), batch: batchReport(batch), otterSwapBlocked: blocked, otterSwapRevert: revert,
     victimBatchId: batchId, victimSize, botSize, seedLiquidity, owner,
@@ -151,6 +153,15 @@ export async function joinBatch(io: Transport, d: SandwichDemoConfig, account: `
   const receipt = await transact(io, d, account, 'joinBatch', progress, 'Confirm joining the Otter batch in your wallet')
   const events = demoEvents(receipt, d).filter(e => e.eventName === 'BatchJoined')
   need(events.length === 1, 'Successful receipt did not contain exactly one batch-join event. Inspect it before retrying.')
+  return receipt.transactionHash
+}
+
+/// Adopt an epoch someone else settled, or that expired and refunded. This is the
+/// demo's recovery path; without it a third party could leave it stuck forever.
+export async function recoverBatch(io: Transport, d: SandwichDemoConfig, account: `0x${string}`, progress: Progress) {
+  const receipt = await transact(io, d, account, 'recoverBatch', progress, 'Adopt the epoch\'s terminal state')
+  const events = demoEvents(receipt, d).filter(e => e.eventName === 'BatchRecovered')
+  need(events.length === 1, 'Successful receipt did not contain exactly one recovery event. Inspect it before retrying.')
   return receipt.transactionHash
 }
 

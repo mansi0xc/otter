@@ -6,12 +6,12 @@ import { wagmiConfig } from '@/config/wagmi'
 import { demo, demoError } from '@/config/sandwichDemo'
 import { getTransport } from './useWalletActions'
 import {
-  DEMO_PHASES, joinBatch, readDemo, refuseDirectSwap, runAttack, seedPools, settleBatch,
+  DEMO_PHASES, joinBatch, readDemo, recoverBatch, refuseDirectSwap, runAttack, seedPools, settleBatch,
   type DemoState,
 } from '@/protocol/sandwichDemo'
 import { type Progress } from '@/protocol/client'
 
-export type DemoStep = 'seed' | 'attack' | 'refuse' | 'join' | 'settle'
+export type DemoStep = 'seed' | 'attack' | 'refuse' | 'join' | 'settle' | 'recover'
 
 /// Serialized across the whole demo flow. A step is only valid in the phase the
 /// previous step left behind, so overlapping actions would produce a receipt that
@@ -67,6 +67,7 @@ export function useSandwichDemo() {
         : step === 'attack' ? await runAttack(io, demo, account, onProgress)
         : step === 'refuse' ? await refuseDirectSwap(io, demo, account, onProgress)
         : step === 'join' ? await joinBatch(io, demo, account, onProgress)
+        : step === 'recover' ? await recoverBatch(io, demo, account, onProgress)
         : await settleBatch(io, demo, account, onProgress)
       setHash(result)
       const after = getAccount(wagmiConfig)

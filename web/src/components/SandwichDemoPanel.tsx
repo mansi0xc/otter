@@ -3,14 +3,24 @@ import { useSandwichDemo } from '@/hooks/useSandwichDemo'
 import { explorer } from '@/protocol/sandwichDemo'
 import styles from './SandwichDemoPanel.module.css'
 
-const WAD = 10n ** 18n
 /// Readable decimals, not a claim of precision: these are measured token
 /// balances, and every one of them is linked to its transaction on Etherscan.
-const toUnits = (v: bigint) => Number((v * 10_000n) / WAD) / 10_000
 const pct = (part: bigint, whole: bigint) => whole === 0n ? '0.0' : (Number((part * 10_000n) / whole) / 100).toFixed(1)
+
+/// Scale a raw amount by the asset's own decimals.
+/// @dev The demo manifest accepts assets with 0–36 decimals, so a hardcoded 1e18
+/// would misreport a 6-decimal pair by twelve orders of magnitude. Every displayed
+/// number goes through this with `assets[1].decimals`, the output currency.
+function scale(raw: bigint, decimals: number): number {
+  const unit = 10n ** BigInt(decimals)
+  return Number((raw * 10_000n) / unit) / 10_000
+}
 
 export function SandwichDemoPanel() {
   const demo = useSandwichDemo()
+  // The output currency is assets[1]; all reported amounts are in its raw units.
+  const outDecimals = demo.config?.assets[1].decimals ?? 18
+  const toUnits = (v: bigint) => scale(v, outDecimals)
   const { state } = demo
 
   if (!demo.configured) {
@@ -38,8 +48,10 @@ export function SandwichDemoPanel() {
         <div>
           <h3 className={styles.title}>The sandwich, measured on-chain</h3>
           <p className={styles.lede}>
-            The same victim order, the same liquidity, the same price — twice. One plain Uniswap v4 pool,
-            one Otter pool. Every number below is read from token balances and links to its transaction.
+            The same victim order at the Otter pool's own price, against matching full-range liquidity.
+            One plain Uniswap v4 pool, one Otter pool. The seeded liquidity is configured, not read back
+            from the Otter pool — see the note below. Every displayed number is a measured token balance
+            and links to its transaction.
           </p>
         </div>
         <span className={styles.phase}>{demo.phaseLabel ?? 'Reading…'}</span>
@@ -62,6 +74,12 @@ export function SandwichDemoPanel() {
         <Step n={5} active={state?.phase === 3} done={(state?.phase ?? 0) > 3}
           label="Settle the batch" onClick={() => demo.run('settle')}
           disabled={demo.busy || state?.phase !== 3 || (state?.timestamp ?? 0n) < (state?.settleAt ?? 0n)} />
+        {/* Recovery is always available while joined. A third party can legitimately
+            settle or expire this public epoch, and without this the demo would be
+            stuck with no way forward. */}
+        <Step n={6} active={false} done={(state?.phase ?? 0) > 3}
+          label="Adopt external outcome" onClick={() => demo.run('recover')}
+          disabled={demo.busy || state?.phase !== 3} />
       </ol>
 
       {/* ── results ── */}
@@ -75,10 +93,16 @@ export function SandwichDemoPanel() {
             <span className={styles.rowLabel}>Plain pool · sandwiched</span>
             <span className={styles.rowValue}>{toUnits(state.sandwich.sandwichedOut)}</span>
           </div>
-          {state.phase >= 4 && (
+          {state.phase >= 4 && !state.batch.expired && (
             <div className={`${styles.row} ${styles.rowGood}`}>
               <span className={styles.rowLabel}>Otter batch · settled</span>
               <span className={styles.rowValue}>{toUnits(state.batch.victimOut)}</span>
+            </div>
+          )}
+          {state.phase >= 4 && state.batch.expired && (
+            <div className={`${styles.row} ${styles.rowBad}`}>
+              <span className={styles.rowLabel}>Epoch expired · budgets refunded</span>
+              <span className={styles.rowValue}>no settlement price</span>
             </div>
           )}
           <p className={styles.caption}>
@@ -88,7 +112,10 @@ export function SandwichDemoPanel() {
         </div>
       )}
 
-      {state && state.phase >= 3 && (
+      {/* Evidence, not decoration. Gated on the flag the contract sets only after
+          verifying the revert was `OtterHook.BatchOnly`, never on the phase — a
+          joined batch without the refusal step must not claim it happened. */}
+      {state && state.otterSwapBlocked && (
         <div className={styles.blocked}>
           <span className={styles.badge}>Hook rejected</span>
           <p>
