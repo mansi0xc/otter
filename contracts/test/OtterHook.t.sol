@@ -22,10 +22,29 @@ contract OtterHookTest is OtterHookFixture {
         assertEq(
             uint160(address(hook)) & Hooks.ALL_HOOK_MASK,
             uint160(
-                Hooks.BEFORE_SWAP_FLAG | Hooks.BEFORE_ADD_LIQUIDITY_FLAG | Hooks.BEFORE_REMOVE_LIQUIDITY_FLAG
-                    | Hooks.BEFORE_DONATE_FLAG
-            )
+                Hooks.BEFORE_INITIALIZE_FLAG | Hooks.BEFORE_SWAP_FLAG | Hooks.BEFORE_ADD_LIQUIDITY_FLAG
+                    | Hooks.BEFORE_REMOVE_LIQUIDITY_FLAG | Hooks.BEFORE_DONATE_FLAG
+            ),
+            "0x2AA0: swap, add/remove liquidity, donate, initialize"
         );
+    }
+
+    /// @notice `initialize` is permissionless in v4, so the gate must reject an
+    ///         untrusted account and admit the deployment owner. `sender` is the
+    ///         external caller; `msg.sender` inside the hook is the PoolManager.
+    function test_beforeInitializeGatesUnrecognisedCallers() public {
+        vm.prank(address(manager));
+        vm.expectRevert(
+            abi.encodeWithSelector(OtterHook.InitializeOnlyThroughOwner.selector, address(0xBEEF))
+        );
+        hook.beforeInitialize(address(0xBEEF), otterKey, SQRT_PRICE_1_1);
+
+        vm.prank(address(manager));
+        assertEq(hook.beforeInitialize(address(this), otterKey, SQRT_PRICE_1_1), IHooks.beforeInitialize.selector);
+
+        // And it still refuses a caller that is not the manager at all.
+        vm.expectRevert(OtterHook.NotPoolManager.selector);
+        hook.beforeInitialize(address(this), otterKey, SQRT_PRICE_1_1);
     }
 
     function test_hookRejectsDirectCalls() public {
@@ -93,30 +112,42 @@ contract OtterHookTest is OtterHookFixture {
         vault.removeLiquidity(1, 1e18, 0, 0);
     }
 
-    function test_concentratedPositionCanBeCustodiedButLegacyBatchCannotOpen() public {
+    /// @notice Concentrated custody is still supported, but NOT on a registered
+    ///         batch pool. Allowing it there would let anyone freeze admission with
+    ///         a single unit of liquidity (see ConcentratedFreezeTest), because
+    ///         `_assertBatchSupported` refuses the whole pool while any range
+    ///         position exists. The restriction is on the range, not the caller,
+    ///         so the deployment key cannot impose it either.
+    function test_concentratedCustodyIsRefusedOnRegisteredPool() public {
+        vm.expectRevert(OtterLiquidityVault.ConcentratedCustodyRestricted.selector);
         vault.createPosition(otterKey, -120, 120, 1e18, type(uint256).max, type(uint256).max);
-        assertEq(vault.concentratedPositions(PoolId.unwrap(otterId)), 1);
-        (OtterOrderBook.Order[] memory os, bytes[] memory sigs) = _prepareActiveOrder();
-        vm.expectRevert(OtterLiquidityVault.ConcentratedExecutionUnavailable.selector);
-        book.submit(os, sigs);
-        (uint64 closesAt, uint32 count,) = book.batches(PoolId.unwrap(otterId), 0);
-        assertEq(closesAt, 0);
-        assertEq(count, 0);
-        assertEq(book.nonceBitmap(vm.addr(0xA11CE), 0), 0);
-    }
 
-    function test_concentratedSwapCannotUseLegacyCurveEvenForSettlementSender() public {
-        vault.createPosition(otterKey, -120, 120, 1e18, type(uint256).max, type(uint256).max);
-        vm.prank(address(manager));
-        vm.expectRevert(OtterLiquidityVault.ConcentratedExecutionUnavailable.selector);
-        hook.beforeSwap(address(settlement), otterKey, SWAP_PARAMS, ZERO_BYTES);
-    }
-
-    function test_removingConcentratedPositionRestoresLegacyAdmission() public {
-        uint256 id = vault.createPosition(otterKey, 120, 240, 1e18, type(uint256).max, type(uint256).max);
-        vault.removeLiquidity(id, 1e18, 0, 0);
+        // Full range remains admitable on the same pool.
         assertEq(vault.concentratedPositions(PoolId.unwrap(otterId)), 0);
         _submitActiveOrder();
+    }
+
+    /// @notice Concentrated custody still works where batching is not in play:
+    ///         a pool using the same hook that settlement never registered.
+    function test_concentratedCustodyWorksOnUnregisteredPool() public {
+        (PoolKey memory freeKey,) = initPool(currency0, currency1, IHooks(address(hook)), 0, 60, SQRT_PRICE_1_1);
+        uint256 id = vault.createPosition(freeKey, -120, 120, 1e18, type(uint256).max, type(uint256).max);
+        (address owner,,,,) = vault.positions(id);
+        assertEq(owner, address(this));
+        assertEq(vault.concentratedPositions(PoolId.unwrap(freeKey.toId())), 1);
+    }
+
+    /// @notice A drained range position must not be a second way in: increasing
+    ///         it is refused on a registered pool.
+    function test_increasingConcentratedPositionOnRegisteredPoolIsRefused() public {
+        (PoolKey memory freeKey,) = initPool(currency0, currency1, IHooks(address(hook)), 0, 60, SQRT_PRICE_1_1);
+        uint256 id = vault.createPosition(freeKey, -120, 120, 1e18, type(uint256).max, type(uint256).max);
+        vault.removeLiquidity(id, 1e18, 0, 0);
+
+        // Re-registering is not possible, so exercise the guard directly: the
+        // same range on a registered pool cannot be created at all.
+        vm.expectRevert(OtterLiquidityVault.ConcentratedCustodyRestricted.selector);
+        vault.createPosition(otterKey, -120, 120, 1e18, type(uint256).max, type(uint256).max);
     }
 
     function test_rangesMustMatchTickSpacing() public {

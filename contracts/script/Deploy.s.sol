@@ -119,9 +119,13 @@ contract Deploy is Script {
 
         // --- hook: mine a salt carrying swap + add/remove-liquidity permissions ---
         bytes memory args = abi.encode(manager, address(settlement));
+        // 0x2AA0: swap + add/remove liquidity + donate + initialize.
+        // BEFORE_INITIALIZE is included so `beforeInitialize` can gate the
+        // permissionless `PoolManager.initialize`; the flag and the function body
+        // must change together, or every initialization reverts.
         uint160 hookFlags = uint160(
-            Hooks.BEFORE_SWAP_FLAG | Hooks.BEFORE_ADD_LIQUIDITY_FLAG | Hooks.BEFORE_REMOVE_LIQUIDITY_FLAG
-                | Hooks.BEFORE_DONATE_FLAG
+            Hooks.BEFORE_INITIALIZE_FLAG | Hooks.BEFORE_SWAP_FLAG | Hooks.BEFORE_ADD_LIQUIDITY_FLAG
+                | Hooks.BEFORE_REMOVE_LIQUIDITY_FLAG | Hooks.BEFORE_DONATE_FLAG
         );
         (address predicted, bytes32 salt) =
             HookMiner.find(CREATE2_DEPLOYER, hookFlags, type(OtterHook).creationCode, args);

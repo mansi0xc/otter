@@ -47,6 +47,9 @@ library OtterPoolMath {
 
 interface IOtterSettlementView {
     function orderBook() external view returns (address);
+    /// @notice Used to gate `beforeInitialize`. Settlement's owner is the
+    ///         deployment identity; it is not otherwise privileged over funds.
+    function owner() external view returns (address);
 }
 
 /// @notice Batch-only swaps and exclusive authenticated LP custody. The vault
@@ -72,6 +75,14 @@ contract OtterHook is IHooks {
     error ActiveBatch(bytes32 poolId, uint256 batchId);
     error HookNotImplemented();
     error DonationLimit();
+    /// @notice `PoolManager.initialize` is permissionless, so an untrusted caller
+    ///         could initialize this hook's pool key at an arbitrary price before
+    ///         the deployer does. The gate is defence in depth rather than the
+    ///         security argument: an unregistered pool is inert anyway (orders
+    ///         revert `PoolNotRegistered`, swaps revert `BatchOnly`), so a
+    ///         front-run pool costs the attacker gas and yields nothing. This
+    ///         stops the deployer being griefed out of an initialization.
+    error InitializeOnlyThroughOwner(address sender);
 
     constructor(IPoolManager poolManager_, address settlement_) {
         poolManager = poolManager_;
@@ -128,8 +139,27 @@ contract OtterHook is IHooks {
     // PoolManager never calls them; they revert rather than silently succeed.
     // ------------------------------------------------------------------
 
-    function beforeInitialize(address, PoolKey calldata, uint160) external pure returns (bytes4) {
-        revert HookNotImplemented();
+    /// @notice The pool may only be initialized by the settlement owner.
+    /// @dev `msg.sender` here is the PoolManager, so the external account is
+    ///      carried in the `sender` argument. This is the one callback that runs
+    ///      BEFORE the pool exists, so it cannot consult `orderBook.registered` —
+    ///      registration happens after `initialize` in the deploy script. It
+    ///      therefore gates on the deployer identity, and the security argument
+    ///      stays the inertness of an unregistered pool rather than this check.
+    ///
+    ///      The address must be mined for `BEFORE_INITIALIZE_FLAG` for v4 to call
+    ///      this at all. Setting the flag without this body would revert every
+    ///      initialization, including the deployer's.
+    function beforeInitialize(address sender, PoolKey calldata, uint160)
+        external
+        view
+        onlyPoolManager
+        returns (bytes4)
+    {
+        if (sender != IOtterSettlementView(settlement).owner()) {
+            revert InitializeOnlyThroughOwner(sender);
+        }
+        return IHooks.beforeInitialize.selector;
     }
 
     function afterInitialize(address, PoolKey calldata, uint160, int24) external pure returns (bytes4) {

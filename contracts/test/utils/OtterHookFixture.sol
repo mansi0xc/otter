@@ -38,8 +38,8 @@ abstract contract OtterHookFixture is OtterTestDeployers {
         settlement = new OtterSettlement(manager, book, address(this), 300);
         book.setSettlement(address(settlement));
         uint160 flags = uint160(
-            Hooks.BEFORE_SWAP_FLAG | Hooks.BEFORE_ADD_LIQUIDITY_FLAG | Hooks.BEFORE_REMOVE_LIQUIDITY_FLAG
-                | Hooks.BEFORE_DONATE_FLAG
+            Hooks.BEFORE_INITIALIZE_FLAG | Hooks.BEFORE_SWAP_FLAG | Hooks.BEFORE_ADD_LIQUIDITY_FLAG
+                | Hooks.BEFORE_REMOVE_LIQUIDITY_FLAG | Hooks.BEFORE_DONATE_FLAG
         );
         (address predicted, bytes32 salt) =
             HookMiner.find(address(this), flags, type(OtterHook).creationCode, abi.encode(manager, address(settlement)));
@@ -91,5 +91,21 @@ abstract contract OtterHookFixture is OtterTestDeployers {
             abi.encodeWithSelector(OtterHook.VaultOnly.selector, address(modifyLiquidityRouter)),
             abi.encodePacked(Hooks.HookCallFailed.selector)
         );
+    }
+
+    /// @notice A second pool using the same hook that settlement never registers.
+    /// @dev Concentrated custody is refused on a REGISTERED batch pool, because a
+    ///      range position there would let any outsider freeze admission (see
+    ///      ConcentratedFreeze.t.sol). Custody mechanics are still exercised on a
+    ///      pool where batching is not in play.
+    function _unregisteredKey(int24 spacing) internal view returns (PoolKey memory key, PoolId id) {
+        key = PoolKey({
+            currency0: otterKey.currency0,
+            currency1: otterKey.currency1,
+            fee: 0,
+            tickSpacing: spacing,
+            hooks: otterKey.hooks
+        });
+        id = key.toId();
     }
 }
