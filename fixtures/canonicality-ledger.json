@@ -1,0 +1,44 @@
+{
+  "schema": "OtterCanonicalityLedger/v1",
+  "scope": "one-sided, rescaled into a 64-lot laboratory domain; NOT two-sided; NOT canonical payments",
+  "entries": [
+    {
+      "source": "fixtures/demo-batch.json",
+      "lotSize": "764870230162894818",
+      "lots": 64,
+      "note": "one-sided; quantities rescaled into a 64-lot domain; linear table derived from the fixture's own output",
+      "submitted": {
+        "fill": [
+          "39",
+          "24",
+          "0",
+          "0"
+        ],
+        "totalInput": "64",
+        "totalPaid": "46379874016428196083"
+      },
+      "canonical": {
+        "fill": [
+          "39",
+          "25",
+          "0",
+          "0"
+        ],
+        "totalInput": "64",
+        "output": "47634923900704500404",
+        "welfareNumerator": "3601344750226645731740000000000000000"
+      },
+      "delta": {
+        "perOrderFill": [
+          "0",
+          "1",
+          "0",
+          "0"
+        ],
+        "welfareLost": "32966371897015638260000000000000000",
+        "substituted": true,
+        "residualLots": "1"
+      }
+    }
+  ]
+}
