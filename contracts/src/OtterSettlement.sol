@@ -18,6 +18,7 @@ import {OtterHook, OtterPoolMath} from "./OtterHook.sol";
 import {OtterOrderBook} from "./OtterOrderBook.sol";
 import {OtterRewardLedger} from "./OtterRewardLedger.sol";
 import {IOtterLiquidityGuard} from "./interfaces/IOtterLiquidityGuard.sol";
+import {ISurplusReceipt} from "./interfaces/ISurplusReceipt.sol";
 
 /// @title OtterSettlement
 /// @notice Settles one Otter batch: validates the solver's proposed outcome, runs
@@ -34,7 +35,7 @@ import {IOtterLiquidityGuard} from "./interfaces/IOtterLiquidityGuard.sol";
 /// liquidity. Concentrated admission/swaps remain blocked until tick-aware
 /// settlement. Outputs and refunds are withdrawable claims in the order book.
 /// Traders approve the order book for escrow, not this contract.
-contract OtterSettlement is IUnlockCallback {
+contract OtterSettlement is IUnlockCallback, ISurplusReceipt {
     using PoolIdLibrary for PoolKey;
     using StateLibrary for IPoolManager;
     using CurrencyLibrary for Currency;
@@ -240,6 +241,33 @@ contract OtterSettlement is IUnlockCallback {
 
         emit Settled(key.toId(), batchId, outcome.dominantSellsCurrency0, totalIn, totalPaid, realisedBurn);
         emit BurnBreakdown(key.toId(), batchId, modelBurn, realisedBurn);
+
+        // The summary a reader needs to attribute this epoch's surplus without
+        // replaying the settlement. Per-LP amounts stay in the ledger's
+        // RewardAllocated events; this only counts them, so the split is not
+        // duplicated on chain. Emitted even for a zero pot, so "settled with no
+        // surplus" is distinguishable from "not settled".
+        //
+        // PAYOUTS ARE REPORTED PER CURRENCY. `OtterMath.verify` returns the
+        // dominant side's payment in the token it RECEIVES, while `_classify`
+        // returns the minority side's payment in the token it receives — which is
+        // the dominant side's input. Summing the two would produce a number in no
+        // unit at all. Map both onto the pool's currency0/currency1 instead.
+        (uint256 paid0, uint256 paid1) = outcome.dominantSellsCurrency0
+            ? (minorityPaid, totalPaid)
+            : (totalPaid, minorityPaid);
+        emit SurplusReceipt(
+            poolId,
+            batchId,
+            orderBook.snapshotHash(poolId, batchId),
+            totalIn,
+            paid0,
+            paid1,
+            realisedBurn,
+            modelBurn,
+            msg.sender,
+            orderBook.openingPositions(poolId, batchId).length
+        );
     }
 
     /// @dev OtterMath's `x0` is the reserve of the token the dominant side
