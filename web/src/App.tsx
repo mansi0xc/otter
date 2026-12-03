@@ -3,10 +3,11 @@ import { Header } from '@/components/Header'
 import { HomePage } from '@/components/HomePage'
 import { DemoStory } from '@/components/DemoStory'
 import { SepoliaStatus } from '@/components/SepoliaStatus'
+import { OpeningAttribution } from '@/components/OpeningAttribution'
 import { GasChart } from '@/components/GasChart'
 import styles from './App.module.css'
 
-type AppMode = 'home' | 'demo' | 'sepolia'
+type AppMode = 'home' | 'demo' | 'sepolia' | 'surplus'
 
 export default function App() {
   const [mode, setMode] = useState<AppMode>('home')
@@ -26,6 +27,8 @@ export default function App() {
             />
           ) : mode === 'demo' ? (
             <DemoStory />
+          ) : mode === 'surplus' ? (
+            <OpeningAttribution />
           ) : (
             <div className={styles.sandboxLayout}>
               <div className={styles.sandboxLeft}>

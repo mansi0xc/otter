@@ -1,0 +1,109 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  background: var(--surface-hi);
+  border: 1px solid var(--rule);
+  border-radius: var(--r2);
+}
+
+.head { display: flex; flex-direction: column; gap: 0.35rem; }
+
+.title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+}
+
+.lede {
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--ink-dim);
+  max-width: 560px;
+  margin: 0;
+}
+
+.summary { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+
+.stat { display: flex; flex-direction: column; gap: 0.15rem; }
+
+.statN {
+  font-size: 1.9rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--flow-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.statQuiet { color: var(--ink); font-size: 1.4rem; }
+
+.statL { font-size: 0.74rem; color: var(--ink-dim); max-width: 240px; line-height: 1.4; }
+
+/* ---- table ---- */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.table th {
+  text-align: left;
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink-dim);
+  padding: 0 0.6rem 0.4rem 0;
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 0.45rem 0.6rem 0.45rem 0;
+  border-bottom: 1px solid var(--rule-light);
+  color: var(--ink);
+  vertical-align: top;
+}
+
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.exited {
+  font-size: 0.72rem;
+  color: var(--flow-dark);
+  background: rgba(46, 138, 130, 0.1);
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+  white-space: nowrap;
+}
+
+.later td {
+  color: var(--ink-dim);
+  background: var(--rule-light);
+  border-bottom: none;
+}
+
+.dust {
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--ink-dim);
+  margin: 0;
+}
+
+.dust code { font-family: var(--font-mono); }
+
+.qualify {
+  border-top: 1px solid var(--rule);
+  padding-top: 0.9rem;
+  font-size: 0.77rem;
+  line-height: 1.65;
+  color: var(--ink-dim);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.qualify p { margin: 0; }
+.qualify strong { color: var(--ink); }

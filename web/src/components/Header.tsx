@@ -3,8 +3,8 @@ import { ConnectButton } from '@rainbow-me/rainbowkit'
 import styles from './Header.module.css'
 
 interface HeaderProps {
-  mode: 'home' | 'demo' | 'sepolia'
-  onModeChange: (mode: 'home' | 'demo' | 'sepolia') => void
+  mode: 'home' | 'demo' | 'sepolia' | 'surplus'
+  onModeChange: (mode: 'home' | 'demo' | 'sepolia' | 'surplus') => void
 }
 
 export function Header({ mode, onModeChange }: HeaderProps) {
@@ -48,6 +48,14 @@ export function Header({ mode, onModeChange }: HeaderProps) {
           aria-pressed={mode === 'demo'}
         >
           Demo story
+        </button>
+        <button
+          id="mode-surplus"
+          className={`btn btn-sm ${mode === 'surplus' ? styles.modeActive : styles.modeInactive}`}
+          onClick={() => onModeChange('surplus')}
+          aria-pressed={mode === 'surplus'}
+        >
+          Surplus
         </button>
         <button
           id="mode-sepolia"
