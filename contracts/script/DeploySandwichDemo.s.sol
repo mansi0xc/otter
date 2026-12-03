@@ -36,8 +36,10 @@ import {OtterSettlement} from "../src/OtterSettlement.sol";
 ///   FEE                the Otter pool's fee. Default 0; the mechanism requires it.
 ///   VICTIM_SIZE        the trade being attacked, currency0 raw units. Default 50e18.
 ///   BOT_SIZE           the searcher's opposite-side order. Default 10e18.
-///   LIQUIDITY          full-range liquidity mirrored into each plain pool. 1e21.
-///   SQRT_PRICE_X96     the Otter pool's price if it has not been initialized yet.
+///   LIQUIDITY          full-range liquidity mirrored into each plain pool. There
+///                      is no default: it must equal the Otter pool's live active
+///                      liquidity, because the demo pins that value and refuses to
+///                      seed otherwise.
 ///
 /// The demo owns its float. Nothing here pulls from the deployer after the single
 /// funding transfer at the end, so the amounts that can move are fixed and
@@ -46,7 +48,6 @@ contract DeploySandwichDemo is Script {
     using PoolIdLibrary for PoolKey;
     using StateLibrary for IPoolManager;
 
-    uint160 constant SQRT_PRICE_1_1 = 79228162514264337593543950336;
     int24 constant LO = -887272;
     int24 constant HI = 887272;
 
@@ -71,7 +72,7 @@ contract DeploySandwichDemo is Script {
         uint24 fee = uint24(vm.envOr("FEE", uint256(0)));
         uint256 victimSize = vm.envOr("VICTIM_SIZE", uint256(50e18));
         uint256 botSize = vm.envOr("BOT_SIZE", uint256(10e18));
-        uint128 liquidity = uint128(vm.envOr("LIQUIDITY", uint256(1e21)));
+        uint128 liquidity = uint128(vm.envUint("LIQUIDITY"));
 
         PoolKey memory key = PoolKey({
             currency0: Currency.wrap(vm.envAddress("TOKEN0")),
@@ -82,11 +83,21 @@ contract DeploySandwichDemo is Script {
         });
         PoolId id = key.toId();
 
+        // The demo reads its comparison price from the live Otter pool, so an
+        // uninitialized pool cannot produce a runnable demo. There used to be a
+        // SQRT_PRICE_X96 fallback here, but it only affected this script's funding
+        // math: `seedPlainPools` would still revert on a zero price, leaving gas
+        // spent and a demo that cannot start. Fail here instead, before funding.
         (uint160 sqrtPriceX96,,,) = manager.getSlot0(id);
-        if (sqrtPriceX96 == 0) {
-            sqrtPriceX96 = uint160(vm.envOr("SQRT_PRICE_X96", uint256(SQRT_PRICE_1_1)));
-        }
-        require(sqrtPriceX96 != 0, "Otter pool not initialized");
+        require(sqrtPriceX96 != 0, "Otter pool not initialized: initialize it before deploying the demo");
+
+        // The demo now refuses to seed unless this matches the pool's live
+        // liquidity, so surface a mismatch before any funds move.
+        uint128 liveLiquidity = manager.getLiquidity(id);
+        require(
+            liveLiquidity == liquidity,
+            "LIQUIDITY must equal the Otter pool's active liquidity; the demo pins it"
+        );
 
         uint256 amount0 = SqrtPriceMath.getAmount0Delta(
             sqrtPriceX96, TickMath.getSqrtPriceAtTick(HI), liquidity, true
