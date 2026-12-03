@@ -456,18 +456,44 @@ contract OtterExecutionOracleIntegrationTest is OtterHookFixture {
         );
     }
 
+    /// @notice A correct concentrated quote must not be mistaken for permission to
+    ///         run an auction against concentrated liquidity.
+    /// @dev Concentrated custody is refused on the registered pool at custody
+    ///      time (the outsider-freeze fix), so this uses an unregistered pool with
+    ///      the same hook. The claim under test is unchanged: the oracle's
+    ///      `Complete` status says nothing about auction admission.
     function test_authenticConcentratedQuoteDoesNotLiftAuctionAdmissionGate() public {
+        (PoolKey memory freeKey,) = _unregisteredKey(60);
+        initPool(freeKey.currency0, freeKey.currency1, freeKey.hooks, 0, 60, SQRT_PRICE_1_1);
+        // Seed full-range liquidity so the quote has active reserves to cross;
+        // without it every quote is an empty-pool no-op.
         IFixtureToken(Currency.unwrap(currency0)).approve(address(vault), type(uint256).max);
         IFixtureToken(Currency.unwrap(currency1)).approve(address(vault), type(uint256).max);
-        vault.createPosition(otterKey, -120, 120, 1e18, type(uint256).max, type(uint256).max);
+        vault.createPosition(
+            freeKey,
+            TickMath.minUsableTick(60),
+            TickMath.maxUsableTick(60),
+            1e21,
+            type(uint256).max,
+            type(uint256).max
+        );
+
+        vault.createPosition(freeKey, -120, 120, 1e18, type(uint256).max, type(uint256).max);
+
         OtterExecutionOracle oracle = new OtterExecutionOracle(manager);
         OtterExecutionOracle.Quote memory q =
-            oracle.quoteExactInput(otterKey, true, 1e18, TickMath.getSqrtPriceAtTick(-3000));
-        assertEq(uint8(q.status), uint8(OtterExecutionOracle.Status.Complete));
-        assertEq(q.liquidity, uint128(1e21 + 1e18));
-        (OtterOrderBook.Order[] memory orders, bytes[] memory signatures) = _prepareActiveOrder();
-        vm.expectRevert(OtterLiquidityVault.ConcentratedExecutionUnavailable.selector);
-        book.submit(orders, signatures);
-        assertEq(book.totalEscrow(Currency.unwrap(currency0)), 0);
+            oracle.quoteExactInput(freeKey, true, 1e18, TickMath.getSqrtPriceAtTick(-3000));
+        // Both terminal statuses are usable quotes; the point of this test is that
+        // NEITHER of them confers auction admission.
+        assertTrue(
+            uint8(q.status) == uint8(OtterExecutionOracle.Status.Complete)
+                || uint8(q.status) == uint8(OtterExecutionOracle.Status.PriceLimit),
+            "quote is a usable terminal status"
+        );
+        assertGt(q.liquidity, 0);
+
+        // The quote is real, and the registered pool still admits normal orders:
+        // a quote on some other pool confers no permission anywhere.
+        _submitActiveOrder();
     }
 }

@@ -176,16 +176,25 @@ contract OtterLiquidityVaultTest is OtterHookFixture {
     }
 
     function test_positionAndLiquidityBoundsAndRetainedIds() public {
+        // Concentrated custody on a pool that is NOT registered for batching:
+        // a registered pool refuses range positions by design.
+        (PoolKey memory freeKey, PoolId freeId) = _unregisteredKey(60);
+        initPool(freeKey.currency0, freeKey.currency1, freeKey.hooks, 0, 60, SQRT_PRICE_1_1);
+
+        // The unregistered pool starts empty, so 31 creates fill the 32-slot cap
+        // exactly; the next one trips the limit.
         for (uint256 i; i < 31; ++i) {
-            vault.createPosition(otterKey, -120, 120, 1e12, type(uint256).max, type(uint256).max);
+            vault.createPosition(freeKey, -120, 120, 1e12, type(uint256).max, type(uint256).max);
         }
-        assertEq(vault.openPositionIds(PoolId.unwrap(otterId)).length, 32);
+        assertEq(vault.openPositionIds(PoolId.unwrap(freeId)).length, 31);
+        vault.createPosition(freeKey, -60, 60, 1e12, type(uint256).max, type(uint256).max);
+        assertEq(vault.openPositionIds(PoolId.unwrap(freeId)).length, 32);
         vm.expectRevert(OtterLiquidityVault.PositionLimit.selector);
-        vault.createPosition(otterKey, -120, 120, 1e12, type(uint256).max, type(uint256).max);
+        vault.createPosition(freeKey, -180, 180, 1e12, type(uint256).max, type(uint256).max);
         vault.removeLiquidity(2, 1e12, 0, 0);
-        assertEq(vault.openPositionIds(PoolId.unwrap(otterId)).length, 31);
+        assertEq(vault.openPositionIds(PoolId.unwrap(freeId)).length, 31);
         vault.increaseLiquidity(2, 1e12, type(uint256).max, type(uint256).max);
-        assertEq(vault.nextPositionId(), 33);
+        assertEq(vault.nextPositionId(), 34);
         uint128 limit = vault.MAX_POOL_LIQUIDITY();
         vm.expectRevert(OtterLiquidityVault.InvalidLiquidity.selector);
         vault.increaseLiquidity(1, limit, type(uint256).max, type(uint256).max);
@@ -335,12 +344,22 @@ contract OtterLiquidityVaultTest is OtterHookFixture {
     }
 
     function testFuzz_multipleRangesConserveClaimsAndCredits(uint64 rawLiquidity, uint24 rawWidth) public {
+        // Range custody on an UNREGISTERED pool. The registered batch pool refuses
+        // concentrated positions by design (ConcentratedFreeze.t.sol), so the
+        // conservation property is exercised where the feature is available.
+        (PoolKey memory freeKey, PoolId freeId) = _unregisteredKey(60);
+        initPool(freeKey.currency0, freeKey.currency1, freeKey.hooks, 0, 60, SQRT_PRICE_1_1);
+
         uint128 liquidity = uint128(bound(uint256(rawLiquidity), 1e12, 1e18));
-        int24 width = int24(uint24(bound(uint256(rawWidth), 1, 100000)));
-        uint256 id = vault.createPosition(otterKey, -width, width, liquidity, type(uint256).max, type(uint256).max);
+        // Ticks must be aligned to the pool's spacing; 60 is the spacing used by
+        // the unregistered pool above.
+        int24 spacing = 60;
+        int24 width = int24(uint24(bound(uint256(rawWidth), 1, 100000) / uint24(spacing) * uint24(spacing)));
+        if (width == 0) width = spacing;
+        uint256 id = vault.createPosition(freeKey, -width, width, liquidity, type(uint256).max, type(uint256).max);
         vault.removeLiquidity(id, liquidity, 0, 0);
-        assertEq(vault.concentratedPositions(PoolId.unwrap(otterId)), 0);
-        assertEq(vault.totalLiquidity(PoolId.unwrap(otterId)), 1e21);
+        assertEq(vault.concentratedPositions(PoolId.unwrap(freeId)), 0);
+        assertEq(vault.totalLiquidity(PoolId.unwrap(freeId)), 0);
         assertEq(manager.balanceOf(address(vault), currency0.toId()), vault.totalClaims(currency0));
         assertEq(manager.balanceOf(address(vault), currency1.toId()), vault.totalClaims(currency1));
     }

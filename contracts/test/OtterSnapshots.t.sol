@@ -321,12 +321,18 @@ contract OtterSnapshotsTest is OtterHookFixture {
         _assertUnopened(os[0].trader);
     }
 
-    function test_concentratedScheduleRemainsGatedBeforeSnapshot() public {
+    /// @notice The gate now runs at custody time, not at snapshot time: a range
+    ///         position cannot be added to a registered pool at all, so an epoch
+    ///         can never open against concentrated reserves. The pre-snapshot
+    ///         refusal still exists as the second line of defence.
+    function test_concentratedScheduleCannotReachASnapshot() public {
+        vm.expectRevert(OtterLiquidityVault.ConcentratedCustodyRestricted.selector);
         vault.createPosition(otterKey, -120, 120, 1e18, type(uint256).max, type(uint256).max);
-        (OtterOrderBook.Order[] memory os, bytes[] memory sigs) = _prepareActiveOrder();
-        vm.expectRevert(OtterLiquidityVault.ConcentratedExecutionUnavailable.selector);
-        book.submit(os, sigs);
-        assertEq(book.snapshotHash(_pool(), 0), bytes32(0));
+
+        // No position was created, so admission proceeds normally and the
+        // snapshot is built from full-range liquidity only.
+        _submitActiveOrder();
+        assertTrue(book.snapshotHash(_pool(), 0) != bytes32(0), "snapshot opened on full-range reserves");
     }
 
     function test_nativePoolAndAlignedNegativeEndpointsAuthenticate() public {

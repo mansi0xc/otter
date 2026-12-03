@@ -313,9 +313,18 @@ contract OtterExitsTest is OtterHookFixture {
         assertTrue(book.isBatchActive(PoolId.unwrap(otterId)));
     }
 
+    /// @notice Range and one-sided positions exit through the same queued-exit
+    ///         path as full-range positions, with no legacy quote involved.
+    /// @dev Exercised on a pool that is NOT registered for batching: the
+    ///      registered pool refuses concentrated custody outright so an outsider
+    ///      cannot freeze admission (see ConcentratedFreeze.t.sol). The exit
+    ///      mechanics themselves are unchanged.
     function test_concentratedAndOneSidedPositionsExitWithoutLegacyQuote() public {
-        uint256 a = _newOwned(otterKey, -120, 120, 1e18, address(0xA1));
-        uint256 b = _newOwned(otterKey, 120, 240, 1e18, address(0xA2));
+        (PoolKey memory freeKey, PoolId freeId) = _unregisteredKey(60);
+        initPool(freeKey.currency0, freeKey.currency1, freeKey.hooks, 0, 60, SQRT_PRICE_1_1);
+
+        uint256 a = _newOwned(freeKey, -120, 120, 1e18, address(0xA1));
+        uint256 b = _newOwned(freeKey, 120, 240, 1e18, address(0xA2));
         vm.prank(address(0xA1));
         vault.requestExit(a, 1e18);
         vm.prank(address(0xA2));
@@ -326,7 +335,9 @@ contract OtterExitsTest is OtterHookFixture {
         assertGt(vault.claims(address(0xA1), currency1), 0);
         assertGt(vault.claims(address(0xA2), currency0), 0);
         assertEq(vault.claims(address(0xA2), currency1), 0);
-        assertEq(vault.concentratedPositions(PoolId.unwrap(otterId)), 0);
+        assertEq(vault.concentratedPositions(PoolId.unwrap(freeId)), 0);
+
+        // The registered batch pool was never touched, so admission is open.
         _submitActiveOrder();
     }
 
