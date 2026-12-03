@@ -57,8 +57,8 @@ contract OtterSandwichDemoTest is Deployers {
         (address predicted, bytes32 salt) = HookMiner.find(
             address(this),
             uint160(
-                Hooks.BEFORE_SWAP_FLAG | Hooks.BEFORE_ADD_LIQUIDITY_FLAG | Hooks.BEFORE_REMOVE_LIQUIDITY_FLAG
-                    | Hooks.BEFORE_DONATE_FLAG
+                Hooks.BEFORE_INITIALIZE_FLAG | Hooks.BEFORE_SWAP_FLAG | Hooks.BEFORE_ADD_LIQUIDITY_FLAG
+                    | Hooks.BEFORE_REMOVE_LIQUIDITY_FLAG | Hooks.BEFORE_DONATE_FLAG
             ),
             type(OtterHook).creationCode,
             abi.encode(manager, address(settlement))
@@ -123,6 +123,13 @@ contract OtterSandwichDemoTest is Deployers {
         console2.log("searcher capital     ", s.searcherCapital);
         console2.log("otter batch out      ", b.victimOut);
         console2.log("surplus to LPs       ", b.burn);
+        console2.log("unfilledReturned     ", b.unfilledReturned);
+        console2.log("botSpotValue         ", b.botSpotValue);
+        // The victim is the sole dominant-side seller and its whole budget fills,
+        // so there is no victim refund. The currency0 the demo receives back is
+        // the searcher's payout; the report must not label it a refund.
+        assertEq(b.unfilledReturned, 0, "no victim refund exists in this flow");
+        assertGt(b.botSpotValue, 0, "the searcher is paid in currency0");
     }
 
     /// @notice The demo must not be able to settle before the window closes, and
