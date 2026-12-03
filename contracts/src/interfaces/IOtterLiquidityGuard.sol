@@ -6,6 +6,10 @@ import {PoolKey} from "@uniswap/v4-core/src/types/PoolKey.sol";
 interface IOtterBatchStatus {
     function isBatchActive(bytes32 poolId) external view returns (bool);
     function currentBatchId(bytes32 poolId) external view returns (uint256);
+    /// @notice Whether settlement has registered this pool for batching. A
+    ///         registered pool must stay free of concentrated liquidity: only
+    ///         full-range reserves satisfy the curve the auction verifies against.
+    function registered(bytes32 poolId) external view returns (bool);
 }
 
 interface IOtterLiquidityGuard {

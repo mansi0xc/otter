@@ -104,6 +104,13 @@ contract OtterLiquidityVault is IUnlockCallback, IOtterLiquidityGuard {
     error PendingExits();
     error ExitAlreadyQueued();
     error ExitNotQueued();
+    /// @notice A concentrated position cannot be added to a pool registered for
+    ///         batching. This is an availability guard, not an economic one:
+    ///         `_assertBatchSupported` refuses admission while
+    ///         `concentratedPositions` is nonzero, so permitting anyone to add a
+    ///         range position to the batch pool would let a third party freeze
+    ///         all order admission for the price of one unit of liquidity.
+    error ConcentratedCustodyRestricted();
 
     event PositionCreated(
         uint256 indexed positionId, bytes32 indexed poolId, address indexed owner, int24 lower, int24 upper
@@ -276,6 +283,11 @@ contract OtterLiquidityVault is IUnlockCallback, IOtterLiquidityGuard {
         if (_openPositions[poolId].length >= MAX_POSITIONS) revert PositionLimit();
         _checkAddition(poolId, liquidity);
 
+        // Refuse a range position on a registered batch pool before any state is
+        // written, so a rejected call cannot leave a half-created position.
+        bool fullRange = _isFullRange(key, lower, upper);
+        _requireBatchCompatible(poolId, fullRange);
+
         id = nextPositionId++;
         positions[id] = Position(msg.sender, poolId, lower, upper, liquidity);
         _keys[poolId] = key;
@@ -300,6 +312,10 @@ contract OtterLiquidityVault is IUnlockCallback, IOtterLiquidityGuard {
         _requireNoExits(p.poolId);
         _validatePool(_keys[p.poolId]);
         _checkAddition(p.poolId, liquidity);
+        // A drained range position is re-added to the open set on its next
+        // increase, so the same restriction has to apply here or it would be a
+        // second way in.
+        _requireBatchCompatible(p.poolId, _isFullRange(_keys[p.poolId], p.tickLower, p.tickUpper));
         if (p.liquidity == 0) {
             if (_openPositions[p.poolId].length >= MAX_POSITIONS) revert PositionLimit();
             _openPositions[p.poolId].push(id);
@@ -423,6 +439,20 @@ contract OtterLiquidityVault is IUnlockCallback, IOtterLiquidityGuard {
 
     function _isFullRange(PoolKey memory key, int24 lower, int24 upper) private pure returns (bool) {
         return lower == TickMath.minUsableTick(key.tickSpacing) && upper == TickMath.maxUsableTick(key.tickSpacing);
+    }
+
+    /// @notice A registered batch pool accepts only full-range custody.
+    /// @dev Concentrated custody stays fully supported on pools that are not used
+    ///      for batching. On a registered pool, a range position would make
+    ///      `_assertBatchSupported` revert forever, so adding one — by anyone —
+    ///      would be a cheap, repeatable denial of the whole market. The check is
+    ///      on the position's range, not on the caller, because an owner-only
+    ///      restriction would still let the deployment key freeze the pool.
+    ///
+    ///      Ordering matters: this runs BEFORE the write in `createPosition` and
+    ///      `increaseLiquidity`, so a rejected call leaves no state behind.
+    function _requireBatchCompatible(bytes32 poolId, bool isFullRange) private view {
+        if (!isFullRange && orderBook.registered(poolId)) revert ConcentratedCustodyRestricted();
     }
 
     function _removeOpenPosition(uint256 id, bytes32 poolId) private {
