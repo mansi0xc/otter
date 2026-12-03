@@ -1,10 +1,18 @@
 # Otter
 
-**A research prototype for batch trading and surplus redistribution on Uniswap v4**
+**Batch auctions report a price. Otter reports the surplus.**
 
-An implementation of [*Otter: A Provably MEV-Resilient Automated Market Maker via
-Surplus Redistribution*](https://eprint.iacr.org/2026/1877) (Shi, Zhang, Chung, Li — IACR ePrint 2026/1877, posted
-3 September 2026) as a Uniswap v4 hook with an off-chain VCG solver.
+A research prototype implementing [*Otter: A Provably MEV-Resilient Automated
+Market Maker via Surplus Redistribution*](https://eprint.iacr.org/2026/1877) as a
+Uniswap v4 hook with an off-chain solver.
+
+The distinguishing artifact is the **surplus receipt**: every settlement publishes
+one epoch's input, payout, realised surplus and opening-LP attribution, plus the
+band of payouts the verifier would have accepted — so the solver's discretion is
+measured rather than assumed away, and anyone can recompute the record offline.
+See [what is unique and what is not claimed](./docs/UNIQUE.md),
+[the surplus receipt](./docs/SURPLUS_RECEIPT.md) and
+[the scoped impossibility note](./docs/IMPOSSIBILITY.md).
 
 The local remediation now has authenticated LP custody, native ETH/ERC20
 trader escrow, bounded v2 signed epochs, independent stored-order recovery,
@@ -266,8 +274,22 @@ The current hook enforces the following integration rules:
   during collection; it changes no liquidity or current admission. After economic
   completion, anyone can process each exit into owner claims. Next-epoch admission
   and new LP deposits wait until the queue is empty.
-- **Explicit permissions.** The hook address carries only before-swap,
-  before-add-liquidity, before-remove-liquidity, and before-donate flags.
+- **Explicit permissions.** The current deploy script mines `beforeInitialize`
+  (0x2000), before-swap (0x80), before-add-liquidity (0x800),
+  before-remove-liquidity (0x200) and before-donate (0x20) — `0x2AA0` in total.
+  **The September 2026 instance at `0xa4eb…4a80` carries only `0x0A80`**, so its
+  before-donate callback is never invoked and its `MAX_UNCOLLECTED_DONATIONS`
+  ceiling is inactive. Treat that deployment as superseded.
+- **Initialization gate.** `beforeInitialize` admits only the settlement owner, so
+  the permissionless `PoolManager.initialize` cannot be used to start the pool at
+  an attacker-chosen price. This is defence in depth: an unregistered Otter pool
+  is inert anyway (orders revert `PoolNotRegistered`, swaps revert `BatchOnly`).
+- **Concentrated custody is refused on a registered batch pool.** A range
+  position makes `_assertBatchSupported` refuse the whole pool, so allowing
+  anyone to add one would be a one-unit denial of all order admission. The
+  restriction is on the position's range, not the caller, so the deployment key
+  cannot impose it either. Concentrated custody still works on pools that are not
+  registered for batching; see `contracts/test/ConcentratedFreeze.t.sol`.
 - **Bounded donation accrual.** Uncollected donations per pool/currency cannot
   exceed `2^120 - 1`. Harvested fee credits release capacity; principal withdrawals
   and claim delivery do not. This prevents donations from overflowing core fee
