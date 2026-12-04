@@ -65,9 +65,20 @@ jobs:
         working-directory: web
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      # Several web tests read contracts/out/<Name>.sol/<Name>.json to check the
+      # ABI subset against the compiler's own output. Without this build those
+      # tests fail on a clean runner with ENOENT, which looks like a web bug.
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - name: build contract artifacts the web tests read
+        working-directory: contracts
+        run: forge build --offline
       - run: npm install --no-audit --no-fund
       - name: typecheck and unit tests
         run: |
