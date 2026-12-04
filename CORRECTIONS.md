@@ -1,5 +1,10 @@
 # Corrections to `idea.md` / `plan.md` after reading eprint 2026/1877
 
+> **Note on names.** Where the historical entries below name a protocol, they are
+> citing source material for a decision that was made at the time — not comparisons,
+> endorsements, or claims about those systems. The entries are preserved as written;
+> this note is the only addition.
+
 Dated 9 Sep 2026. Supersedes the corresponding sections of `idea.md`.
 
 ## C1. The pivot-cost question is answered in the paper (supersedes `idea.md` §5)
