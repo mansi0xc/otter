@@ -11,8 +11,11 @@ one epoch's input, payout, realised surplus and opening-LP attribution, plus the
 band of payouts the verifier would have accepted — so the solver's discretion is
 measured rather than assumed away, and anyone can recompute the record offline.
 See [what is unique and what is not claimed](./docs/UNIQUE.md),
-[the surplus receipt](./docs/SURPLUS_RECEIPT.md) and
-[the scoped impossibility note](./docs/IMPOSSIBILITY.md).
+[the surplus receipt](./docs/SURPLUS_RECEIPT.md),
+[the scoped impossibility note](./docs/IMPOSSIBILITY.md) and
+[the roadmap](./docs/ROADMAP.md). Settlement verifies feasibility, not a canonical
+outcome: a one-sided enforcement attempt stopped at a documented mismatch
+([note](./docs/ONE_SIDED_CANONICAL.md)).
 
 The local remediation now has authenticated LP custody, native ETH/ERC20
 trader escrow, bounded v2 signed epochs, independent stored-order recovery,

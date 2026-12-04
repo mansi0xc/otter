@@ -25,7 +25,9 @@ attribution is published, and how to reproduce it without trusting anyone.
 
 - **Not canonical.** The verifier accepts any *feasible* outcome, not the
   welfare-optimal or uniquely-correct one. A solver has discretion; the receipt
-  measures the size of that discretion instead of asserting it away.
+  measures the size of that discretion instead of asserting it away. One-sided
+  canonical enforcement was attempted and stopped at a documented mismatch —
+  `docs/ONE_SIDED_CANONICAL.md`.
 - **Not audited.** No independent review has been performed.
 - **Not "MEV-resilient".** The structural gate (no individual order can be
   sandwiched) is real and demonstrated. The economic guarantees over rounding,

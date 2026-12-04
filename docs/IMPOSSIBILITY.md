@@ -74,6 +74,11 @@ is not available in the scoped model, so claiming to enforce one would be false.
 The consequence is stated everywhere it matters: a solver has discretion. The
 receipt measures it (`docs/SURPLUS_RECEIPT.md`) rather than hiding it.
 
+An attempt to enforce the canonical rule on-chain for the one-sided case is
+recorded in `docs/ONE_SIDED_CANONICAL.md`. It stopped at a mismatch, and the
+section above is one reason: a per-order check cannot see a rule whose stopping
+condition is a prefix of the sorted queue. Nothing is enforced today.
+
 ## What would change this note
 
 - A different payment representation (fractional claims, a cost grid, larger lots)

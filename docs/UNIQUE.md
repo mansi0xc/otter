@@ -95,7 +95,7 @@ exist as executable regressions rather than prose.
 
 | Not claimed | Why |
 | --- | --- |
-| **Not canonical** | The verifier checks feasibility, not the welfare-optimal or uniquely-correct outcome. The discretion band measures the gap; it does not close it. |
+| **Not canonical** | The verifier checks feasibility, not the welfare-optimal or uniquely-correct outcome — on either side. The discretion band measures the gap; it does not close it. One-sided enforcement is a design target that was attempted and stopped at a documented mismatch, see `docs/ONE_SIDED_CANONICAL.md`. |
 | **Not "MEV-resilient"** | The structural gate is real: no ordinary caller can swap in an Otter pool, so there is no individual order to front-run. The economic guarantees over integer rounding, concentrated liquidity and combined trader/LP roles remain **open**. |
 | **Not audited** | No independent security or mechanism review has been performed. |
 | **Not production** | Research prototype. No revenue, no token, no live solver. |
@@ -116,6 +116,7 @@ See `reviews/MECHANISM_REVIEW_BRIEF.md` and `reviews/CLAIMS_AND_ACCEPTANCE.md`.
 
 | Question | Answer |
 | --- | --- |
+| What is next? | `docs/ROADMAP.md` — live, draft and future, labelled. |
 | What did the six-order fixture do? | `npm run receipt` → `fixtures/receipt.json` |
 | How much discretion is there on it? | the `solverDiscretion` block in that file |
 | Did the solver leave welfare on the table? | `npm run ledger` |
