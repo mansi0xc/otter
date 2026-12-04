@@ -23,9 +23,13 @@ const connectors = connectorsForWallets(
 ///   VITE_SEPOLIA_RPC_URL=https://...  (see web/README.md)
 ///
 /// The fallback is deliberately a URL and not a key: nothing secret is baked into
-/// the bundle by default.
+/// the bundle by default. It must be an endpoint that is actually alive — a
+/// hosted build does not inherit a shell environment, so the fallback is what a
+/// visitor gets. `rpc.sepolia.org` returns 404 and was replaced after a hosted
+/// page rendered "HTTP request failed".
 export const sepoliaRpcUrl =
-  (import.meta.env?.VITE_SEPOLIA_RPC_URL as string | undefined)?.trim() || 'https://rpc.sepolia.org'
+  (import.meta.env?.VITE_SEPOLIA_RPC_URL as string | undefined)?.trim() ||
+  'https://ethereum-sepolia-rpc.publicnode.com'
 
 export const wagmiConfig = createConfig({
   connectors,

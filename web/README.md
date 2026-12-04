@@ -20,9 +20,11 @@ Do not present it as the hardened wallet build.
 
 ## RPC endpoint
 
-The app reads its Sepolia RPC from `VITE_SEPOLIA_RPC_URL` and falls back to the
-public `https://rpc.sepolia.org` when the variable is unset, so a build without
-configuration still works.
+The app reads its Sepolia RPC from `VITE_SEPOLIA_RPC_URL` and falls back to
+`https://ethereum-sepolia-rpc.publicnode.com` when the variable is unset, so a
+build without configuration still works. The fallback must stay a live endpoint:
+a hosted build does not inherit a shell environment, so the fallback is what a
+visitor actually gets. (`https://rpc.sepolia.org` returns 404 and was replaced.)
 
 ```sh
 VITE_SEPOLIA_RPC_URL=https://your-keyed-endpoint yarn dev

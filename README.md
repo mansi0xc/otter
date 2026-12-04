@@ -51,12 +51,30 @@ cd solver && npm run ledger    # one-sided canonicality comparison
 ### The demo
 
 The guided demo is `contracts/test/demo/SeparateWallets.t.sol` locally, and
-`OtterSandwichDemo` on testnet once deployed. **Deployment URL: to be filled in
-after the deploy step — this file does not contain an address, and none should be
-added until the contracts are actually deployed and verified.**
+`OtterSandwichDemo` on Sepolia at
+[`0xdE44084C8Bc21462728bbDA860BA749645f4e79d`](https://sepolia.etherscan.io/address/0xdE44084C8Bc21462728bbDA860BA749645f4e79d),
+which is source-verified. That instance has completed its run: the panel reads
+its settled batch, and the recorded numbers are the plain pool at `47.619`, the
+sandwiched pool at `30.7692`, the Otter batch at `48.4615`, and 6 wei of
+structural dust.
+
+**Hosted at <https://otter-mev.vercel.app/>.** The Sepolia sandbox pane reads the
+live Sepolia demo above, so the settled batch is the real one rather than a
+fixture. The hosted build needs no configuration: its fallback RPC is a public
+Sepolia endpoint, and `VITE_SEPOLIA_RPC_URL` overrides it if you want a keyed
+one.
 
 The demo is owner-driven: its results are readable by anyone, but only the owner
-can advance its phases. It moves only its own pre-funded float.
+can advance its phases. It moves only its own pre-funded float. To run it fresh,
+deploy your own with `contracts/script/DeploySandwichDemo.s.sol` and fill
+`web/src/config/sandwichDemo.json`.
+
+### Status
+
+The current Sepolia deployment is a **research prototype on a testnet**. It is
+not audited, not canonical, and not production software. Canonical on-chain
+allocation and integer incentives remain open research questions. Do not send
+real funds to any address in this repository.
 
 ### The surplus receipt
 
@@ -103,12 +121,12 @@ tests, [checkpoint 4D](./reviews/CHECKPOINT_4D.md) for the original discrete cou
 [checkpoint 4A](./reviews/CHECKPOINT_4A.md) for authenticated exact quotes,
 [checkpoint 3B](./reviews/CHECKPOINT_3B.md)
 for exit processing and donation limits, [checkpoint 3A](./reviews/CHECKPOINT_3A.md)
-for order recovery, and [checkpoint 2B](./reviews/CHECKPOINT_2B.md) for assets. These
-changes have not been deployed. The hardened wallet now checks a separate v2
+for order recovery, and [checkpoint 2B](./reviews/CHECKPOINT_2B.md) for assets.
+These changes are deployed as of the December instance in
+[`deployment.md`](./deployment.md). The hardened wallet still checks a separate v2
 deployment manifest and uses receipt-based signing/recovery flows; it is disabled
-by default because no reviewed deployment is configured. Published Sepolia
-addresses and the tracked legacy web build still identify the earlier prototype.
-See [checkpoint 7A](./reviews/CHECKPOINT_7A.md) and [wallet setup](./web/README.md).
+by default because no reviewed deployment is configured. See
+[checkpoint 7A](./reviews/CHECKPOINT_7A.md) and [wallet setup](./web/README.md).
 The source wallet also exposes owner-checked LP exit requests, idle-pool processing
 and separate native/ERC20 vault-credit withdrawals. Requests are irrevocable and
 have no token-output minimum. This is a local recovery flow, not a deployment or

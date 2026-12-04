@@ -1,3 +1,16 @@
 {
-  "demo": null
+  "demo": {
+    "chainId": 11155111,
+    "address": "0xdE44084C8Bc21462728bbDA860BA749645f4e79d",
+    "owner": "0x9Ba6F62229C4f1656e9586985eaC289bc4d98eA4",
+    "poolManager": "0xE03A1074c86CFeDd5C142C4F04F1a1536e203543",
+    "orderBook": "0x931eA3bfDFC2eA864d7254f6f9811b7BFA91851A",
+    "settlement": "0x622Dfc88DBCf2020C395d092aE5F5F6b340C7737",
+    "hook": "0x946DFbBea29EC94e041ee0fF81eE8111e93AEAA0",
+    "poolId": "0x21077c6121d921db9a7b7c80d3a21df80e5ad557a2584a86bcaee7c84e43ee8e",
+    "assets": [
+      { "address": "0x2B5c574B56ffA7D70a479FBA1718301d980355A2", "symbol": "OTA", "decimals": 18 },
+      { "address": "0xB4aA86548668a76127EBD46226e46f8F6cBe7460", "symbol": "OTB", "decimals": 18 }
+    ]
+  }
 }
