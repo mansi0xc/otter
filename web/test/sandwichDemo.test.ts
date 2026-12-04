@@ -95,8 +95,18 @@ test('phase labels cover the contract enum exactly', () => {
   assert.deepEqual([...DEMO_PHASES], ['Empty', 'Pools seeded', 'Sandwiched', 'In batch window', 'Settled'])
 })
 
-test('the shipped manifest is null until a demo is deployed', () => {
+/// The shipped manifest is either null (no demo deployed) or a complete, valid
+/// config. What it must never be is half-filled: a partially-correct manifest
+/// would render a panel that looks live and fails on the first click.
+test('the shipped manifest is null or fully valid, never partial', () => {
   const shipped = JSON.parse(readFileSync(new URL('../src/config/sandwichDemo.json', import.meta.url), 'utf8'))
-  assert.equal(shipped.demo, null)
-  assert.equal(parseSandwichDemo(shipped.demo), null)
+  if (shipped.demo === null) {
+    assert.equal(parseSandwichDemo(shipped.demo), null)
+    return
+  }
+  const parsed = parseSandwichDemo(shipped.demo)
+  assert.ok(parsed, 'a configured manifest must parse')
+  // And the wallet manifest stays null until a reviewed deployment exists.
+  const wallet = JSON.parse(readFileSync(new URL('../src/config/deployment.json', import.meta.url), 'utf8'))
+  assert.equal(wallet.deployment, null, 'the wallet manifest is independent of the demo')
 })
