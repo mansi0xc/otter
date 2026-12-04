@@ -76,6 +76,13 @@ batch-only gate and does not address solver discretion.
   natural answer to G3 (proving the outcome within a transaction budget), and it
   needs a canonical rule to prove first.
 
+### Hook directory listing
+
+The public hook directory and its atlas only index **mainnet** deployments, so a
+Sepolia entry is not available and no submission is attempted here. Revisit only
+if a mainnet deployment ever becomes appropriate, which this repository does not
+plan.
+
 ## Explicitly not planned
 
 - A fee switch, token, or revenue model. This is a research prototype.

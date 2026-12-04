@@ -6,25 +6,92 @@ A research prototype implementing [*Otter: A Provably MEV-Resilient Automated
 Market Maker via Surplus Redistribution*](https://eprint.iacr.org/2026/1877) as a
 Uniswap v4 hook with an off-chain solver.
 
-The distinguishing artifact is the **surplus receipt**: every settlement publishes
-one epoch's input, payout, realised surplus and opening-LP attribution, plus the
-band of payouts the verifier would have accepted — so the solver's discretion is
-measured rather than assumed away, and anyone can recompute the record offline.
+## What this is, in one screen
+
+**Chain.** Ethereum Sepolia only. There is no mainnet deployment and no plan for
+one in this repository.
+
+**Status.** A research prototype with a working settlement path. The current
+verification checks *feasibility*: budgets, the spot bound, individual rationality
+against each signed minimum, dominance, marginal bounds and a non-negative
+surplus. It does **not** enforce a canonical allocation or canonical payments. A
+solver therefore has discretion, and the receipt measures how much.
+
+**Not claimed.** Not audited. Not canonical. Not "MEV-resilient" in the economic
+sense the paper aims at — the *structural* gate is real and demonstrated, the
+incentive guarantees are not. Not production, and not approved for user funds.
+Full-range liquidity only; concentrated positions can be custodied on
+non-batch pools but are refused on a registered batch pool.
+
+**What is demonstrated.** No ordinary caller can swap in an Otter pool, so there is
+no individual order to front-run or back-run. Orders are escrowed, batched,
+committed with a digest, and settled against a net residual. Surplus goes to the
+LPs present at epoch open.
+
+### Where to verify it
+
+```bash
+cd contracts && forge test --offline --fuzz-runs 32 \
+  --no-match-contract 'GasCurveTest|SandwichHarness|OtterExecutionReference|OtterMinimumOutput|OtterOpeningExecution|OtterRewardMath|OtterSnapshotReader|OtterWalletEncoding'
+cd solver && npm test          # exact integer mirrors, receipts, ledgers
+cd web && npx tsc --noEmit && npm test
+```
+
+Current counts: **314** contract tests with the FFI suites listed above excluded,
+**94** more across those FFI suites when run locally, and **208** web tests. The
+solver suite is dependency-free and runs on Node's TypeScript strip support.
+
+The two artifacts worth opening first:
+
+```bash
+cd solver && npm run receipt   # fixtures/receipt.json — one epoch, offline
+cd solver && npm run ledger    # one-sided canonicality comparison
+```
+
+### The demo
+
+The guided demo is `contracts/test/demo/SeparateWallets.t.sol` locally, and
+`OtterSandwichDemo` on testnet once deployed. **Deployment URL: to be filled in
+after the deploy step — this file does not contain an address, and none should be
+added until the contracts are actually deployed and verified.**
+
+The demo is owner-driven: its results are readable by anyone, but only the owner
+can advance its phases. It moves only its own pre-funded float.
+
+### The surplus receipt
+
+The settlement event publishes the summary — one epoch's input, per-currency
+payouts, realised surplus, the modelled prediction, the caller and the number of
+opening positions that shared it. The committed receipt records what the event
+cannot: the band of payouts the verifier would have accepted, plus the per-order
+bounds behind it.
+
+That split is deliberate. The band needs the per-order outcome arrays, which are
+settlement calldata and are not repeated in the event, so it is computed offline
+and written to `fixtures/receipt.json` with a reproducible digest. The event is
+the on-chain record; the receipt is the measurement.
+
+There are three different datasets in this repository and they are **not**
+interchangeable: the on-chain two-order demo (surplus ≈ 6 wei, structural dust),
+the six-order solver fixture (`1.255e18` surplus, ≈5.7% payment band) and the
+ceiling harness (unlimited-slippage victim, 100× attacker). Each surface in the
+web app labels which one it shows.
+
 See [what is unique and what is not claimed](./docs/UNIQUE.md),
 [the surplus receipt](./docs/SURPLUS_RECEIPT.md),
 [the scoped impossibility note](./docs/IMPOSSIBILITY.md) and
-[the roadmap](./docs/ROADMAP.md). Settlement verifies feasibility, not a canonical
-outcome: a one-sided enforcement attempt stopped at a documented mismatch
-([note](./docs/ONE_SIDED_CANONICAL.md)).
+[the roadmap](./docs/ROADMAP.md). A one-sided canonical enforcement attempt
+stopped at a documented mismatch ([note](./docs/ONE_SIDED_CANONICAL.md)); nothing
+is enforced today.
 
-The local remediation now has authenticated LP custody, native ETH/ERC20
+The local remediation has authenticated LP custody, native ETH/ERC20
 trader escrow, bounded v2 signed epochs, independent stored-order recovery,
 queued LP exits that precede the next epoch, and a bounded read-only execution
-oracle with an independent BigInt execution reference. Epochs now retain their
+oracle with an independent BigInt execution reference. Epochs retain their
 opening pool state and authenticated LP roster, with validation before execution.
-Historical residual rewards now credit opening owners through a separate funded
+Historical residual rewards credit opening owners through a separate funded
 ledger; later liquidity cannot capture a past epoch’s surplus.
-Small-domain discrete research now exposes funding and rounding incentive failures
+Small-domain discrete research exposes funding and rounding incentive failures
 in candidate integer adaptations; no production mechanism is selected.
 The two-sided exact-lot candidate has further price-support and fractional
 redemption limits. The paper's incentive guarantees remain the research target.
@@ -127,8 +194,13 @@ Stated up front rather than buried:
   increases an existing LP trader's funded reward with the same trade and pool
   state. G4 requires a joint redistribution design; see
   [checkpoint 6B](reviews/CHECKPOINT_6B.md).
-- The `O(n log n)` pivot algorithm is extracted from the proof of the paper's
-  Lemma 16. It is not original to this work.
+- The `O(n log n)` pivot algorithm is the paper's (extracted from the proof of
+  Lemma 16; not original to this work). **The local implementation of it is
+  `O(n²)`**: `LayerCake.solveLevel`/`integrateG` scan every piece linearly, so the
+  pivot loop carries a small quadratic constant. Replacing those scans with a
+  binary search plus a prefix-summed antiderivative table is the outstanding
+  optimisation — see `CORRECTIONS.md` C2, which also records the measured
+  naive-vs-layer-cake timings.
 
 ## Inside the hook
 
