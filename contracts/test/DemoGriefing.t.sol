@@ -234,9 +234,11 @@ contract DemoGriefingTest is Deployers {
         assertGt(b.victimOut, 0, "measures the demo's own claim from the external settlement");
     }
 
-    /// @notice F4 expiry vector, also inverted: after the execution deadline the
-    ///         epoch is refundable, and `recoverBatch` refunds the demo's own
-    ///         records instead of reverting forever.
+    /// @notice F4 expiry vector. A lapsed window leaves the epoch reporting
+    ///         `Closed`, not `Refundable`, so the demo has to expire it itself
+    ///         once the execution deadline passes. This asserts that recovery
+    ///         works with NO external caller doing the expiry first — the demo
+    ///         must not depend on a keeper to become recoverable.
     function test_expiredBatchIsRecoverable() public {
         OtterSandwichDemo demo = _demo();
         demo.seedPlainPools();
@@ -244,9 +246,17 @@ contract DemoGriefingTest is Deployers {
         demo.attemptOtterSwap();
         demo.joinBatch();
 
-        (uint64 closesAt,,) = book.batches(PoolId.unwrap(otterKey.toId()), demo.victimBatchId());
-        vm.warp(closesAt + 901); // past the execution window, so expiry is public
-        book.expire(PoolId.unwrap(otterKey.toId()), demo.victimBatchId());
+        uint256 epoch = demo.victimBatchId();
+        (uint64 closesAt,,) = book.batches(PoolId.unwrap(otterKey.toId()), epoch);
+        // Past the execution window. Nobody calls `expire` here on purpose.
+        vm.warp(closesAt + 901);
+
+        // The epoch still reports Closed — that is the state the demo must handle.
+        assertEq(
+            uint8(book.batchState(PoolId.unwrap(otterKey.toId()), epoch)),
+            uint8(OtterOrderBook.State.Closed),
+            "lapsed window is Closed, not Refundable"
+        );
 
         OtterSandwichDemo.BatchReport memory b = demo.recoverBatch();
         assertTrue(b.expired, "reported as expiry, not settlement");

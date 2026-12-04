@@ -24,22 +24,24 @@ import {OtterSettlement} from "../src/OtterSettlement.sol";
 ///   forge script script/DeploySandwichDemo.s.sol \
 ///     --rpc-url $RPC_URL --broadcast -vvvv
 ///
-/// Required env:
+/// Required env (no defaults; the script fails without them):
 ///   PRIVATE_KEY   the demo's owner. Holds the whole demo float.
 ///   POOL_MANAGER  the v4 PoolManager the existing stack uses
 ///   ORDER_BOOK    existing OtterOrderBook
 ///   SETTLEMENT    existing OtterSettlement
 ///   HOOK          existing OtterHook (its pool is the one being protected)
+///   TOKEN0        the Otter pool's currency0
+///   TOKEN1        the Otter pool's currency1
+///   LIQUIDITY     full-range liquidity mirrored into each plain pool. There is
+///                 deliberately no default: it must equal the Otter pool's live
+///                 active liquidity, because the demo pins that value and refuses
+///                 to seed otherwise.
 ///
 /// Optional env:
 ///   TICK_SPACING       the Otter pool's tick spacing. Default 1.
 ///   FEE                the Otter pool's fee. Default 0; the mechanism requires it.
 ///   VICTIM_SIZE        the trade being attacked, currency0 raw units. Default 50e18.
 ///   BOT_SIZE           the searcher's opposite-side order. Default 10e18.
-///   LIQUIDITY          full-range liquidity mirrored into each plain pool. There
-///                      is no default: it must equal the Otter pool's live active
-///                      liquidity, because the demo pins that value and refuses to
-///                      seed otherwise.
 ///
 /// The demo owns its float. Nothing here pulls from the deployer after the single
 /// funding transfer at the end, so the amounts that can move are fixed and
@@ -51,7 +53,13 @@ contract DeploySandwichDemo is Script {
     int24 constant LO = -887272;
     int24 constant HI = 887272;
 
+    uint256 constant SEPOLIA_CHAIN_ID = 11155111;
+
     function run() external {
+        // Checked before any address or token work: running this against another
+        // chain would deploy a demo wired to addresses that do not exist there.
+        require(block.chainid == SEPOLIA_CHAIN_ID, "Sepolia deployment only");
+
         address pmAddress = vm.envAddress("POOL_MANAGER");
         require(pmAddress.code.length > 0, "no code at POOL_MANAGER");
         IPoolManager manager = IPoolManager(pmAddress);
@@ -105,8 +113,14 @@ contract DeploySandwichDemo is Script {
         uint256 amount1 = SqrtPriceMath.getAmount1Delta(
             TickMath.getSqrtPriceAtTick(LO), sqrtPriceX96, liquidity, true
         );
-        // Two plain pools, plus the victim and the searcher's escrow.
-        uint256 fund0 = amount0 * 2 + victimSize;
+        // Funding must cover the whole flow, not just the seed:
+        //   two plain pools   2 * amount0
+        //   the front-run     5 * victimSize   (searcherCapital in the demo)
+        //   the victim order  1 * victimSize
+        // = 2 * amount0 + 6 * victimSize, funded with one V of headroom.
+        // Under-funding silently clamps the searcher to zero and reverts
+        // InsufficientFloat, so this is the number that must be right.
+        uint256 fund0 = amount0 * 2 + victimSize * 7;
         uint256 fund1 = amount1 * 2 + botSize;
 
         uint256 privateKey = vm.envUint("PRIVATE_KEY");

@@ -10,6 +10,8 @@ import {PoolId, PoolIdLibrary} from "@uniswap/v4-core/src/types/PoolId.sol";
 import {Currency} from "@uniswap/v4-core/src/types/Currency.sol";
 import {Hooks} from "@uniswap/v4-core/src/libraries/Hooks.sol";
 import {StateLibrary} from "@uniswap/v4-core/src/libraries/StateLibrary.sol";
+import {SqrtPriceMath} from "@uniswap/v4-core/src/libraries/SqrtPriceMath.sol";
+import {TickMath} from "@uniswap/v4-core/src/libraries/TickMath.sol";
 import {PoolSwapTest} from "@uniswap/v4-core/src/test/PoolSwapTest.sol";
 
 import {OtterHook} from "../src/OtterHook.sol";
@@ -35,6 +37,8 @@ contract OtterSandwichDemoTest is Deployers {
     OtterSettlement settlement;
     OtterHook hook;
     OtterSandwichDemo demo;
+    uint256 deployFund0;
+    uint256 deployFund1;
 
     PoolKey otterKey;
 
@@ -79,9 +83,38 @@ contract OtterSandwichDemoTest is Deployers {
 
         demo = new OtterSandwichDemo(manager, book, settlement, otterKey, VICTIM, BOT, LIQUIDITY);
 
-        // Fund the demo with everything it will need.
-        deal(Currency.unwrap(currency0), address(demo), 100e21);
-        deal(Currency.unwrap(currency1), address(demo), 100e21);
+        // Fund with EXACTLY the deploy script's expression, so the test exercises
+        // the real deployment float instead of a number large enough to hide a
+        // shortfall. The bug this guards against: the seed step alone takes
+        // 2 * seeded, leaving nothing for the 6 * victim the attack needs, which
+        // clamps the searcher to zero and reverts InsufficientFloat.
+        uint256 amount0 =
+            SqrtPriceMath.getAmount0Delta(SQRT_PRICE_1_1, TickMath.getSqrtPriceAtTick(HI), LIQUIDITY, true);
+        uint256 amount1 =
+            SqrtPriceMath.getAmount1Delta(TickMath.getSqrtPriceAtTick(LO), SQRT_PRICE_1_1, LIQUIDITY, true);
+
+        deployFund0 = amount0 * 2 + VICTIM * 7;
+        deployFund1 = amount1 * 2 + BOT;
+        deal(Currency.unwrap(currency0), address(demo), deployFund0);
+        deal(Currency.unwrap(currency1), address(demo), deployFund1);
+    }
+
+    /// @notice The deploy-script float must cover the whole flow, not just seeding.
+    /// @dev `test_fullDemo` runs the attack and the batch against this exact
+    ///      amount, so it covers the same ground; this asserts the arithmetic
+    ///      directly so a future change to either number fails here, with the
+    ///      reason, rather than as an `InsufficientFloat` deep in the demo.
+    function test_deployFloatCoversSeedAndAttack() public view {
+        uint256 amount0 =
+            SqrtPriceMath.getAmount0Delta(SQRT_PRICE_1_1, TickMath.getSqrtPriceAtTick(HI), LIQUIDITY, true);
+        uint256 amount1 =
+            SqrtPriceMath.getAmount1Delta(TickMath.getSqrtPriceAtTick(LO), SQRT_PRICE_1_1, LIQUIDITY, true);
+        // seed consumes 2 * amount0
+        uint256 remaining = deployFund0 - amount0 * 2;
+        // the attack needs a 5x front-run plus the victim order
+        assertGe(remaining, VICTIM * 6, "float must cover the front-run and the victim order");
+        assertEq(deployFund0, amount0 * 2 + VICTIM * 7, "matches the deploy script expression");
+        assertEq(deployFund1, amount1 * 2 + BOT, "currency1 covers the seed and the bot");
     }
 
     function test_fullDemo() public {

@@ -252,8 +252,17 @@ contract OtterSandwichDemo is IUnlockCallback {
 
     /// @notice Initialize and seed two hookless pools over the Otter pool's
     ///         currencies at its current price and full-range liquidity.
-    /// @dev The caller must have already funded this contract with at least
-    ///      `2 * seededAmount0 + victimSize` and `2 * seededAmount1 + botSize`.
+    /// @dev FLOAT REQUIREMENT FOR THE WHOLE FLOW, not just this call:
+    ///        currency0: `2 * seededAmount0 + 7 * victimSize`
+    ///        currency1: `2 * seededAmount1 + botSize`
+    ///      The seed step alone consumes `2 * seededAmount0`, but the attack that
+    ///      follows needs `6 * victimSize` more (a 5x front-run plus the victim
+    ///      order), and the two sides are distinct currencies. This function's
+    ///      preflight below checks only the SEED requirement, so a contract funded
+    ///      to exactly that will seed successfully and then revert
+    ///      `InsufficientFloat` inside `runVanillaAttack`. The deploy script funds
+    ///      the full 7x.
+    ///
     ///      Deliberately no pull: pre-funding keeps a fixed, inspectable float.
     ///
     ///      The seeded liquidity must EQUAL the Otter pool's live active
@@ -560,6 +569,19 @@ contract OtterSandwichDemo is IUnlockCallback {
         uint256 epoch = victimBatchId;
         bytes32 poolId = PoolId.unwrap(otterId);
         OtterOrderBook.State state = orderBook.batchState(poolId, epoch);
+
+        // `batchState` reports a still-Collecting epoch as Closed once its window
+        // shuts, so a demo whose window simply lapsed looks terminal but is not:
+        // nothing has moved it to Refundable. Expire it here, but ONLY once the
+        // execution deadline has passed — `expire` reverts before that, and while
+        // the epoch is still executable a settlement may yet arrive.
+        if (state == OtterOrderBook.State.Closed) {
+            uint64 deadline = orderBook.executionDeadline(poolId, epoch);
+            if (block.timestamp >= deadline) {
+                orderBook.expire(poolId, epoch);
+                state = orderBook.batchState(poolId, epoch);
+            }
+        }
 
         if (state == OtterOrderBook.State.Settled) {
             // Someone else settled. Claim the demo's own credits and report the
