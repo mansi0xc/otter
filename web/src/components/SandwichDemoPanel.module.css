@@ -30,6 +30,13 @@
   margin: 0;
 }
 
+.headRight {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
+}
+
 .phase {
   font-family: var(--font-mono);
   font-size: 0.72rem;

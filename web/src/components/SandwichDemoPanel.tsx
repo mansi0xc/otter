@@ -1,6 +1,7 @@
 import React from 'react'
 import { useSandwichDemo } from '@/hooks/useSandwichDemo'
 import { explorer } from '@/protocol/sandwichDemo'
+import { DatasetLabel } from './DatasetLabel'
 import styles from './SandwichDemoPanel.module.css'
 
 /// Readable decimals, not a claim of precision: these are measured token
@@ -54,7 +55,10 @@ export function SandwichDemoPanel() {
             and links to its transaction.
           </p>
         </div>
-        <span className={styles.phase}>{demo.phaseLabel ?? 'Reading…'}</span>
+        <div className={styles.headRight}>
+          <span className={styles.phase}>{demo.phaseLabel ?? 'Reading…'}</span>
+          <DatasetLabel kind="onchain" />
+        </div>
       </header>
 
       {/* ── steps ── */}

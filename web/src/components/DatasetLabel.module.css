@@ -1,0 +1,35 @@
+.wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--r2);
+  border: 1px solid var(--rule);
+  background: var(--rule-light);
+}
+
+.badge {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.64rem;
+  white-space: nowrap;
+}
+
+.detail { color: var(--ink-dim); }
+
+.link {
+  color: var(--ink-dim);
+  text-decoration: none;
+  white-space: nowrap;
+  margin-left: auto;
+}
+.link:hover { text-decoration: underline; color: var(--ink); }
+
+/* tones only colour the badge; the frame stays quiet */
+.alarm .badge { color: var(--alarm); }
+.flow .badge { color: var(--flow-dark); }
+.neutral .badge { color: var(--ink); }

@@ -29,7 +29,7 @@ export function ProofRail({ step, onRestart }: ProofRailProps) {
     return (
       <div className={styles.footer}>
         <span className={styles.footerMeta}>
-          Direct swap: rejected&nbsp;·&nbsp;LP surplus: redistributed
+          Direct swap: rejected&nbsp;·&nbsp;opening-LP surplus: credited (see receipt)
         </span>
         <a href={ETHERSCAN.orderBook} target="_blank" rel="noopener noreferrer" className={styles.footerLink}>
           Historical Sepolia contracts <ExternalIcon />

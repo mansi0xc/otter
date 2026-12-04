@@ -67,7 +67,10 @@ export function OutcomePanel({ step }: OutcomePanelProps) {
           <span className={styles.surplusN} style={{ color: 'var(--flow-dark)' }}>
             {fmt(burnEther, 4)}
           </span>
-          <span className={styles.surplusL}>LP surplus redistributed</span>
+          {/* This figure is the six-order solver fixture's surplus, not the
+              two-order on-chain demo's (~6 wei). Naming the source keeps the
+              number from being read as the demo's. */}
+          <span className={styles.surplusL}>opening-LP surplus, six-order fixture</span>
         </div>
         <div className={styles.surplusItem}>
           <span className={styles.surplusN}>{burnPpm.toLocaleString()} ppm</span>

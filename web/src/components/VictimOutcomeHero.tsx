@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { SANDWICH } from '@/data/sandwich'
+import { DatasetLabel } from './DatasetLabel'
 import styles from './VictimOutcomeHero.module.css'
 
 /// The front door. A visitor's first ten seconds should be the claim being tested,
@@ -42,6 +43,7 @@ export function VictimOutcomeHero({ onEnterSepolia }: { onEnterSepolia: () => vo
       <div className={styles.inner} ref={ref}>
         <div className={styles.head}>
           <span className={styles.eyebrow}>Measured, not modelled</span>
+          <DatasetLabel kind="ceiling" />
           <h1 id="outcome-hero-title" className={styles.title}>
             One order. Three prices.
           </h1>
@@ -74,7 +76,9 @@ export function VictimOutcomeHero({ onEnterSepolia }: { onEnterSepolia: () => vo
           <aside className={styles.side}>
             <div className={styles.sideStat}>
               <span className={styles.sideN}>{SANDWICH.victimLossPct.toFixed(0)}%</span>
-              <span className={styles.sideL}>of the trade a searcher extracts on a plain pool</span>
+              <span className={styles.sideL}>
+            of the trade a searcher extracts on a plain pool — <strong>ceiling case</strong>, not the demo
+          </span>
             </div>
             <div className={styles.sideStat}>
               <span className={`${styles.sideN} ${styles.sideNGood}`}>0</span>
@@ -93,8 +97,10 @@ export function VictimOutcomeHero({ onEnterSepolia }: { onEnterSepolia: () => vo
             …and against a wallet that enforces a slippage tolerance
           </h2>
           <p className={styles.realisticBody}>
-            The 92% figure requires a victim who would accept literally any price — a strawman, and
-            the honest upper bound rather than the expected loss. Push past a real wallet's tolerance
+            The {SANDWICH.victimLossPct.toFixed(0)}% figure above is the <strong>ceiling</strong>: it
+            requires a victim who would accept literally any price — a strawman, and the honest upper
+            bound rather than the expected loss. The on-chain demo uses a 5× attacker and reports a
+            different, smaller number. Push past a real wallet's tolerance
             and its transaction reverts, so there is nothing to back-run. At the tolerances wallets
             actually use, the attack is bounded by roughly that same tolerance:
           </p>

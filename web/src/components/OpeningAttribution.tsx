@@ -1,5 +1,6 @@
 import React from 'react'
 import { buildAttribution } from '@/protocol/attribution'
+import { DatasetLabel } from './DatasetLabel'
 import receiptJson from '../../../fixtures/receipt.json'
 import styles from './OpeningAttribution.module.css'
 
@@ -23,6 +24,7 @@ export function OpeningAttribution({ decimals = DEFAULT_DECIMALS }: { decimals?:
   return (
     <div className={styles.wrap}>
       <header className={styles.head}>
+        <DatasetLabel kind="fixture" />
         <h3 className={styles.title}>Who got this epoch&rsquo;s surplus</h3>
         <p className={styles.lede}>
           A batch auction reports a clearing price. This is the part it usually leaves out:

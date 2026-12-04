@@ -29,7 +29,7 @@ const STEPS: StoryStep[] = [
 export const STORY_COPY: Record<StoryStep, { title: string; body: string }> = {
   QUEUE_ATTACK: {
     title: 'A queue is sellable',
-    body: `On a conventional AMM, a searcher can front-run any visible order. They buy before you, driving up the price \u2014 then sell after you fill at the worse price. The victim's loss is the searcher's profit. Here, the attacker deploys 5,000 OTB and captures 92% of the victim's trade.`,
+    body: `On a conventional AMM, a searcher can front-run any visible order. They buy before you, driving up the price \u2014 then sell after you fill at the worse price. The victim's loss is the searcher's profit. Here, the attacker deploys 5,000 OTB and captures 92% of the victim's trade. That is the unlimited-slippage ceiling; the on-chain demo runs a smaller attacker and reports a different number.`,
   },
   ORDERS_ARRIVE: {
     title: 'Otter removes the sequence',
@@ -45,7 +45,7 @@ export const STORY_COPY: Record<StoryStep, { title: string; body: string }> = {
   },
   SETTLEMENT_AUDITABLE: {
     title: 'Settlement is auditable',
-    body: 'The filled amounts, refunds, and LP surplus are emitted as on-chain events. Every guarantee is reproducible from the deployed, source-verified contracts. Orders are submitted on Sepolia; settlement is currently demonstrated through the guided fixture.',
+    body: 'Filled amounts, refunds and the surplus credited to opening LPs are emitted as on-chain events, and one epoch\u2019s record can be recomputed offline from the committed receipt. The two-sided settlement verifier checks feasibility, not a canonical outcome. Canonical payments are not enforced: the one-sided attempt stopped at a documented mismatch.',
   },
 }
 
