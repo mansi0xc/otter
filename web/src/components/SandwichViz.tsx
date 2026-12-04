@@ -1,6 +1,7 @@
 import React from 'react'
 import { SANDWICH } from '@/data/sandwich'
 import type { StoryStep } from '@/hooks/useDemoStory'
+import { DatasetLabel } from './DatasetLabel'
 import styles from './SandwichViz.module.css'
 
 interface SandwichVizProps {
@@ -44,6 +45,8 @@ export function SandwichViz({ step }: SandwichVizProps) {
   // QUEUE_ATTACK: show MEV sequence
   return (
     <div className={styles.wrap}>
+      {/* The 92% figure is the unlimited-slippage ceiling, not the demo's number. */}
+      <DatasetLabel kind="ceiling" />
       <div className={styles.sequence}>
         <div className={`${styles.block} ${styles.blockAttacker} block-enter`}>
           <span className={styles.blockRole}>Attacker</span>

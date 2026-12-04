@@ -106,4 +106,15 @@
 }
 
 .qualify p { margin: 0; }
+
+.sources {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sources li { line-height: 1.55; }
+.sources code { font-family: var(--font-mono); font-size: 0.95em; }
 .qualify strong { color: var(--ink); }

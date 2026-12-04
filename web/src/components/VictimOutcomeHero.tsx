@@ -87,7 +87,7 @@ export function VictimOutcomeHero({ onEnterSepolia }: { onEnterSepolia: () => vo
             <button className="btn btn-primary" onClick={onEnterSepolia}>
               Run it against a real pool →
             </button>
-            <span className={styles.sideNote}>Sepolia · you sign, it transacts</span>
+            <span className={styles.sideNote}>Sepolia · testnet demo, owner-driven</span>
           </aside>
         </div>
 

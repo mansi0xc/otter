@@ -37,6 +37,8 @@ test('reporting never claims more than the demo measured', () => {
   // must not be edited away: the attack is the unlimited-slippage case, and the
   // batch residual is not competitive pivot surplus.
   assert.match(source, /unlimited-slippage/i)
-  assert.match(source, /not the pivot surplus a competitive batch produces/i)
-  assert.match(source, /Canonical on-chain allocation and integer\s+incentives remain open/i)
+  // Whitespace- and JSX-tolerant: the sentences wrap across lines and may carry
+  // interpolations, so match the claim rather than its exact formatting.
+  assert.match(source, /not the pivot\s+surplus a competitive batch produces/i)
+  assert.match(source, /Canonical on-chain allocation and integer[\s\S]{0,40}incentives remain open/i)
 })

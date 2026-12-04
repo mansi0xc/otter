@@ -41,7 +41,7 @@ export const STORY_COPY: Record<StoryStep, { title: string; body: string }> = {
   },
   SOLVER_VERIFIES: {
     title: 'Solver proposes; contract verifies',
-    body: 'The solver computes the VCG allocation off-chain and submits it. The contract checks feasibility, individual rationality, budget bounds, and curve conservation. The solver proposes. The contract refuses bad outcomes.',
+    body: 'The solver computes a proposed allocation off-chain and submits it. The contract checks feasibility, individual rationality, budget bounds, and curve conservation. The solver proposes. The contract refuses infeasible outcomes.',
   },
   SETTLEMENT_AUDITABLE: {
     title: 'Settlement is auditable',

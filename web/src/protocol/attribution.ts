@@ -23,6 +23,12 @@ export interface Receipt {
     surplus: string | null
   }
   verification: { accepted: boolean; error: string }
+  solverDiscretion?: {
+    label: string
+    totalLow: string
+    totalHigh: string
+    band: string | null
+  }
 }
 
 export interface WeightedPosition {
@@ -37,6 +43,19 @@ export interface WeightedPosition {
   opening: true
 }
 
+/// Human-readable shorthand for a raw wei value, e.g. 2659340522427123956 ->
+/// "2.659e18". Displayed next to the exact figure so a reader sees both the
+/// magnitude and the precise number; neither alone is enough.
+export function scientific(raw: string): string {
+  const n = BigInt(raw)
+  if (n === 0n) return '0'
+  const digits = n.toString()
+  if (digits.length <= 4) return digits
+  const exp = digits.length - 1
+  const frac = digits.slice(1, 4).replace(/0+$/, '')
+  return frac.length > 0 ? `${digits[0]}.${frac}e${exp}` : `${digits[0]}e${exp}`
+}
+
 export interface Attribution {
   epoch: number
   surplus: string
@@ -45,6 +64,8 @@ export interface Attribution {
   /** per-position rounding that goes to a fixed community recipient */
   dust: string
   laterLp: { note: string; weight: string; amount: string }
+  /** the verifier's accepted payout interval for this batch, from the receipt */
+  band: { low: string; high: string; band: string; scientific: string; label: string } | null
   note: string
   rosterQualification: string
 }
@@ -85,6 +106,17 @@ export function buildAttribution(receipt: Receipt): Attribution {
       weight: "0",
       amount: "0",
     },
+    // Read from the receipt rather than restated here, so the page cannot drift
+    // from fixtures/receipt.json.
+    band: receipt.solverDiscretion?.band
+      ? {
+          low: receipt.solverDiscretion.totalLow,
+          high: receipt.solverDiscretion.totalHigh,
+          band: receipt.solverDiscretion.band,
+          scientific: scientific(receipt.solverDiscretion.band),
+          label: receipt.solverDiscretion.label,
+        }
+      : null,
     note: "measured from a feasible settlement; the outcome is not canonical",
     rosterQualification: "roster is a documented fixture, not a captured live snapshot",
   }

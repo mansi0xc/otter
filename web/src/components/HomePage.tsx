@@ -1,6 +1,8 @@
 import React from 'react'
 import { ETHERSCAN } from '@/config/contracts'
 import { VictimOutcomeHero } from './VictimOutcomeHero'
+import { DatasetLabel } from './DatasetLabel'
+import { SANDWICH } from '@/data/sandwich'
 import styles from './HomePage.module.css'
 
 interface HomePageProps {
@@ -112,18 +114,30 @@ export function HomePage({ onEnterDemo, onEnterSepolia }: HomePageProps) {
             <div className={styles.attackArrow} aria-hidden="true">↓</div>
             <div className={`${styles.attackBlock} ${styles.attackBlockVictim}`}>
               <span className={styles.attackRole}>Victim · swap</span>
-              <span className={styles.attackAction}>Sells 50 OTA — gets <strong style={{ color: 'var(--alarm)' }}>1.38 OTB</strong> instead of 47.6</span>
+              <span className={styles.attackAction}>
+                Sells {SANDWICH.victimSizeEther.toFixed(0)} OTA — gets{' '}
+                <strong style={{ color: 'var(--alarm)' }}>{SANDWICH.sandwichedOutEther.toFixed(2)} OTB</strong>{' '}
+                instead of {SANDWICH.fairOutEther.toFixed(2)}
+              </span>
             </div>
             <div className={styles.attackArrow} aria-hidden="true">↓</div>
             <div className={`${styles.attackBlock} ${styles.attackBlockBad}`}>
               <span className={styles.attackRole}>Attacker · back-run</span>
-              <span className={styles.attackAction}>Sells OTA — pockets <strong style={{ color: 'var(--alarm)' }}>48.6 OTB profit</strong></span>
+              <span className={styles.attackAction}>
+                Sells OTA — pockets{' '}
+                <strong style={{ color: 'var(--alarm)' }}>{SANDWICH.searcherProfitEther.toFixed(1)} OTB profit</strong>
+              </span>
             </div>
           </div>
 
+          {/* Labelled as the ceiling harness so this figure is never read as the
+              on-chain demo's. The demo runs a 5x attacker and reports a different,
+              smaller number. */}
+          <DatasetLabel kind="ceiling" className={styles.attackLabel} />
           <p className={styles.attackNote}>
-            92% of the victim's trade captured on the plain pool, with zero-fee conditions that
-            <em> favour the attacker</em>. Otter competes with the best case for the attack.
+            {SANDWICH.victimLossPct.toFixed(0)}% of the victim&rsquo;s trade captured on the plain pool, with
+            zero-fee conditions that <em>favour the attacker</em>. This is the unlimited-slippage ceiling,
+            not the expected loss.
           </p>
         </div>
       </section>
@@ -156,7 +170,7 @@ export function HomePage({ onEnterDemo, onEnterSepolia }: HomePageProps) {
                   <path d="M7 11l3 3 5-5" stroke="var(--flow)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
               </div>
-              <h3 className={styles.mechanismCardTitle}>VCG allocation</h3>
+              <h3 className={styles.mechanismCardTitle}>VCG allocation (solver-proposed)</h3>
               <p className={styles.mechanismCardBody}>
                 The paper defines welfare-maximising allocations and pivot payments. The legacy
                 contract accepts feasible solver outcomes without enforcing that rule. Integer settlement and joint LP incentives remain open.
@@ -270,8 +284,8 @@ export function HomePage({ onEnterDemo, onEnterSepolia }: HomePageProps) {
             <div className={styles.archRow}>
               <span className={styles.archPath}>web/</span>
               <span className={styles.archDesc}>
-                Vite + React + wagmi. Static results page over a real testnet batch.
-                Demo data is from the actual solver fixture, not hardcoded numbers.
+                Vite + React + wagmi. Static results page rendered from committed fixtures,
+                not hardcoded numbers; the on-chain demo runs against Sepolia testnet.
               </span>
             </div>
           </div>
@@ -357,8 +371,8 @@ export function HomePage({ onEnterDemo, onEnterSepolia }: HomePageProps) {
         <div className={styles.ctaInner}>
           <h2 id="cta-title" className={styles.ctaTitle}>See it in action</h2>
           <p className={styles.ctaSub}>
-            Walk through a real settled batch — sandwich comparison, VCG allocation,
-            order fills, surplus redistribution, and live Etherscan links.
+            Walk through a testnet batch — sandwich comparison, the solver&rsquo;s proposed
+            allocation, order fills, the surplus credited to opening LPs, and Etherscan links.
           </p>
           <div className={styles.ctaBtns}>
             <button className="btn btn-primary" onClick={onEnterDemo}>

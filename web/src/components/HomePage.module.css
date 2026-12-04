@@ -580,3 +580,7 @@
     border: 0;
   }
 }
+
+.attackLabel {
+  margin-top: 1rem;
+}

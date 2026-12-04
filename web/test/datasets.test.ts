@@ -92,6 +92,14 @@ test("no surface claims a guarantee it does not have", () => {
     [/every guarantee/i, "that every guarantee holds"],
     [/reproducible from the deployed/i, "reproducibility of the deployed instance"],
     [/guarantees? (are|is) reproducible/i, "reproducible guarantees"],
+    // Added after review: these were live copies asserting more than the code does.
+    [/refuses bad outcomes/i, "refusing bad outcomes rather than infeasible ones"],
+    [/real settled batch/i, "a real settled batch"],
+    [/you sign, it transacts/i, "that the reader transacts"],
+    // "VCG allocation" as a claim about what ran. The mechanism card may describe
+    // the paper's allocation conceptually; it must not assert it was computed.
+    [/computes the VCG allocation/i, "computing the VCG allocation"],
+    [/real testnet batch/i, "a real testnet batch"],
   ];
   for (const [name, src] of [...SURFACES, ...COMPONENTS]) {
     const scoped = stripPaperTitle(src);
@@ -112,6 +120,40 @@ test("surplus labels name their source", () => {
   // OutcomePanel renders the six-order fixture's surplus, so it says so.
   assert.match(OUTCOME, /opening-LP surplus, six-order fixture/);
   assert.doesNotMatch(OUTCOME, /LP surplus redistributed/);
+});
+
+/// The event sentence is true and must stay: removing it would delete a correct
+/// statement while chasing an overclaim.
+test("the true event sentence is kept", () => {
+  assert.match(STORY, /emitted as on-chain events/);
+  assert.match(STORY, /recomputed offline from the committed receipt/);
+});
+
+/// The ceiling figure appears in two components; both must carry the label.
+test("both ceiling surfaces are labelled", () => {
+  assert.match(HERO, /<DatasetLabel kind="ceiling"/);
+  const VIZ = read("../src/components/SandwichViz.tsx");
+  assert.match(VIZ, /<DatasetLabel kind="ceiling"/, "the demo-story attack viz is labelled");
+  const HOME = read("../src/components/HomePage.tsx");
+  assert.match(HOME, /<DatasetLabel kind="ceiling"/, "the homepage attack block is labelled");
+});
+
+/// HomePage used to hardcode 1.38 / 47.6 / 48.6, which could drift from the
+/// fixture. It must read them from SANDWICH instead.
+test("HomePage reads its numbers from the fixture", () => {
+  const HOME = read("../src/components/HomePage.tsx");
+  for (const literal of ["1.38", "47.6", "48.6"]) {
+    assert.ok(!HOME.includes(literal), `HomePage must not hardcode ${literal}`);
+  }
+  assert.match(HOME, /SANDWICH\.sandwichedOutEther/);
+  assert.match(HOME, /SANDWICH\.fairOutEther/);
+  assert.match(HOME, /SANDWICH\.searcherProfitEther/);
+});
+
+/// The demo panel must show the raw wei residual, not a rounded zero.
+test("the demo panel shows the exact residual in wei", () => {
+  assert.match(PANEL, /batch\.burn\.toString\(\)\} wei/);
+  assert.match(PANEL, /structural dust/);
 });
 
 /// The settlement story must describe what is enforced, not what is targeted.

@@ -90,13 +90,37 @@ export function OpeningAttribution({ decimals = DEFAULT_DECIMALS }: { decimals?:
 
       <div className={styles.qualify}>
         <p><strong>{a.note}.</strong> The verifier accepted this outcome as feasible; it did not
-        prove it canonical. The solver&rsquo;s discretion for this epoch is published in the receipt,
-        and it is <em>not</em> the ~5.7% band quoted for the six-order solver fixture.</p>
-        <p><strong>{a.rosterQualification}.</strong> The surplus figure is from the committed
-        six-order receipt; the roster is a diagram, chosen to include an owner who exited after the
-        epoch opened. The demo epoch did not capture a live LP snapshot.</p>
-        <p><strong>This is not the on-chain demo.</strong> A two-order demo with one dominant seller
-        has no VCG competition, so its surplus is structural dust (6 wei), not the figure above.</p>
+        prove it canonical. The solver&rsquo;s discretion band for this epoch is published in the
+        receipt.</p>
+
+        {/* Co-locate the three datasets. The surplus above, the band below, and the
+            demo's dust are different batches, and stating them apart is how a reader
+            ends up quoting one as another. */}
+        <p><strong>Which batch these numbers come from.</strong></p>
+        <ul className={styles.sources}>
+          <li>
+            <strong>Six-order solver fixture</strong> — the surplus above
+            (<code>{a.surplus}</code> wei) and the payment band are both from this one
+            batch, committed as <code>fixtures/receipt.json</code>.
+            {a.band && (
+              <>
+                {' '}The verifier would have accepted any total payout in{' '}
+                <code>{a.band.low}</code>–<code>{a.band.high}</code> wei, a band of{' '}
+                <code>{a.band.scientific}</code> wei (<code>{a.band.band}</code>), about
+                5.7% of the submitted payout. <em>{a.band.label}</em>
+              </>
+            )}
+          </li>
+          <li>
+            <strong>On-chain two-order demo</strong> — a single dominant seller with no VCG
+            competition, so its surplus is structural dust (6 wei), not the figure above.
+          </li>
+          <li>
+            <strong>{a.rosterQualification}</strong> The roster shown above is a diagram chosen to
+            include an owner who exited after the epoch opened; the demo epoch did not capture a
+            live LP snapshot.
+          </li>
+        </ul>
       </div>
     </div>
   )

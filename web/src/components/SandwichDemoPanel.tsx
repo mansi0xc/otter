@@ -141,8 +141,12 @@ export function SandwichDemoPanel() {
             The economic claim is not established here. The plain-pool attack is the <em>unlimited-slippage</em>
             case — a victim who would accept any price — so this is the upper bound on extraction, not what a
             sandwich nets against a wallet enforcing a tolerance. Canonical on-chain allocation and integer
-            incentives remain open; the batch's {toUnits(state.batch.burn)} currency1 residual to LPs is
-            one seller's rounding and allowance residue, not the pivot surplus a competitive batch produces.
+            incentives remain open; the batch&rsquo;s residual to LPs is{' '}
+            {/* The raw value, not a rounded one: 6 wei rounds to 0.0000 in token
+                units, and a reader is owed the actual number. */}
+            <strong>{state.batch.burn.toString()} wei</strong>{' '}
+            (structural dust) — one seller&rsquo;s rounding and allowance residue, not the pivot
+            surplus a competitive batch produces.
           </p>
         </div>
       )}
