@@ -16,11 +16,22 @@ const connectors = connectorsForWallets(
   },
 )
 
+/// The demo panel refreshes every 15s, and a public endpoint can rate-limit
+/// mid-session. A keyed endpoint is read from the environment when present; the
+/// public endpoint stays as the fallback so the built app works unconfigured.
+///
+///   VITE_SEPOLIA_RPC_URL=https://...  (see web/README.md)
+///
+/// The fallback is deliberately a URL and not a key: nothing secret is baked into
+/// the bundle by default.
+export const sepoliaRpcUrl =
+  (import.meta.env?.VITE_SEPOLIA_RPC_URL as string | undefined)?.trim() || 'https://rpc.sepolia.org'
+
 export const wagmiConfig = createConfig({
   connectors,
   chains: [sepolia],
   transports: {
-    [sepolia.id]: http('https://rpc.sepolia.org'),
+    [sepolia.id]: http(sepoliaRpcUrl),
   },
 })
 

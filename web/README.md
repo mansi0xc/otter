@@ -18,6 +18,22 @@ The temporary build destination avoids changing the repository's tracked legacy
 `dist/` output. Updating or publishing that output needs a separate release.
 Do not present it as the hardened wallet build.
 
+## RPC endpoint
+
+The app reads its Sepolia RPC from `VITE_SEPOLIA_RPC_URL` and falls back to the
+public `https://rpc.sepolia.org` when the variable is unset, so a build without
+configuration still works.
+
+```sh
+VITE_SEPOLIA_RPC_URL=https://your-keyed-endpoint yarn dev
+VITE_SEPOLIA_RPC_URL=https://your-keyed-endpoint yarn build
+```
+
+Use a keyed endpoint for any demo or recording: the demo panel refreshes every 15
+seconds and a public endpoint can rate-limit mid-session. Nothing is required at
+build time, and no key is committed — set the variable in your shell or your
+hosting provider's environment.
+
 ## The sandwich demo panel
 
 `SandwichDemoPanel` sits on the Sepolia pane and drives `OtterSandwichDemo`:
