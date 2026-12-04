@@ -130,9 +130,12 @@ contract SeparateWalletsTest is OtterHookFixture {
 
     /// @notice The identical victim trade inside an Otter batch, with the bot as a
     ///         separate participant joining the batch rather than swapping.
-    /// @dev This SETTLES and measures both wallets. An earlier version submitted,
-    ///      warped and asserted the epoch id, which measured nothing — the name
-    ///      promised P&L the test never computed.
+    /// @dev This SETTLES and measures both wallets against their PRE-SUBMISSION
+    ///      balances. An earlier version read the bot's balance twice *after*
+    ///      `submit`, so both readings were the same post-escrow number and the
+    ///      no-profit assertion was trivially true. The deltas below are the point
+    ///      of the test: the bot pays its budget in currency1 and is paid at spot
+    ///      in currency0, so it cannot come out ahead.
     function test_separateWalletsOtterBatch() public {
         OtterOrderBook.Order[] memory os = new OtterOrderBook.Order[](2);
         bytes[] memory sigs = new bytes[](2);
@@ -143,6 +146,12 @@ contract SeparateWalletsTest is OtterHookFixture {
         (uint8 v1, bytes32 sigR1, bytes32 sigS1) = vm.sign(BOT_PK, book.digestOf(os[1]));
         sigs[0] = abi.encodePacked(sigR0, sigS0, v0);
         sigs[1] = abi.encodePacked(sigR1, sigS1, v1);
+
+        // Balances BEFORE escrow. Reading these after `submit` would measure the
+        // escrow transfer, not the batch outcome.
+        uint256 victim1Before = IWalletToken(Currency.unwrap(currency1)).balanceOf(victim);
+        uint256 bot0Before = IWalletToken(Currency.unwrap(currency0)).balanceOf(bot);
+        uint256 bot1Before = IWalletToken(Currency.unwrap(currency1)).balanceOf(bot);
 
         vm.prank(victim);
         uint256 id = book.submit(os, sigs);
@@ -162,11 +171,8 @@ contract SeparateWalletsTest is OtterHookFixture {
         y[0] = os[0].budget;
         x[0] = OtterMath.fTildeSettleable(c, y[0]);
         y[1] = os[1].budget;
-        x[1] = (c.y0 * os[1].budget) / c.x0;
-
-        uint256 victimBefore = IWalletToken(Currency.unwrap(currency1)).balanceOf(victim);
-        uint256 botBefore = IWalletToken(Currency.unwrap(currency1)).balanceOf(bot);
-        uint256 botSpent = IWalletToken(Currency.unwrap(currency1)).balanceOf(bot);
+        uint256 botSpotValue = (c.y0 * os[1].budget) / c.x0;
+        x[1] = botSpotValue;
 
         settlement.settle(otterKey, epoch, os, OtterSettlement.Outcome(true, y, x));
 
@@ -174,23 +180,34 @@ contract SeparateWalletsTest is OtterHookFixture {
         _claim(victim);
         _claim(bot);
 
-        uint256 victimOut = IWalletToken(Currency.unwrap(currency1)).balanceOf(victim) - victimBefore;
-        uint256 botRecovered = IWalletToken(Currency.unwrap(currency1)).balanceOf(bot);
+        uint256 victimOut = IWalletToken(Currency.unwrap(currency1)).balanceOf(victim) - victim1Before;
+        uint256 bot1After = IWalletToken(Currency.unwrap(currency1)).balanceOf(bot);
+        uint256 bot0After = IWalletToken(Currency.unwrap(currency0)).balanceOf(bot);
+
+        // botIn1: currency1 the bot gave up (its escrowed budget, returned to the
+        // order book, never repaid — the bot's counter-order receives currency0).
+        uint256 botIn1 = bot1Before - bot1After;
+        // botOut0: currency0 the bot received. This is the batch payout.
+        uint256 botOut0 = bot0After - bot0Before;
 
         console2.log("--- otter batch, separate wallets ---");
         console2.log("victim received (currency1) ", victimOut);
-        console2.log("bot currency1 after         ", botRecovered);
-        console2.log("bot currency0 received      ", IWalletToken(Currency.unwrap(currency0)).balanceOf(bot));
+        console2.log("bot paid in   (currency1)   ", botIn1);
+        console2.log("bot received  (currency0)   ", botOut0);
+        console2.log("bot spot value (currency0)  ", botSpotValue);
 
         // The victim is paid something real.
         assertGt(victimOut, 0, "the victim must be paid");
-        // And the batch must beat what the sandwich left it. The plain-pool number
-        // is scene-specific, so compare against the unattacked single swap instead.
-        vm.prank(victim);
 
-        // The bot's budget was escrowed, so its currency1 balance dropped by that
-        // amount and its counter-order pays it back at spot. It cannot profit.
-        assertLe(botRecovered, botSpent, "joining the batch cannot make the searcher better off");
+        // The bot's currency1 debit is exactly the budget it signed for.
+        assertEq(botIn1, os[1].budget, "the bot pays exactly its signed budget");
+        // Its currency0 payout is exactly the spot value of that budget: the
+        // batch pays the counter-order at the pre-batch price, no better.
+        assertEq(botOut0, botSpotValue, "the counter-order clears at spot");
+        // Net: the bot exchanged currency1 for currency0 at spot. It captured no
+        // surplus, which is the whole point — there was no price movement to
+        // exploit because its order never traded against the pool on its own.
+        assertEq(botOut0, (c.y0 * botIn1) / c.x0, "no better than spot on its own input");
     }
 
     function _claim(address who) internal {
