@@ -162,12 +162,28 @@ contract Deploy is Script {
 
         vm.stopBroadcast();
 
+        // Fail closed. Foundry prints whatever the script logs even when the
+        // broadcast's creates reverted, so a bare "deployed" banner has already
+        // been reported once for a run where all four core addresses were empty.
+        // Check the code exists — inside the script, against the chain — before
+        // reporting anything.
+        _requireDeployed(address(book), "OtterOrderBook");
+        _requireDeployed(address(settlement), "OtterSettlement");
+        _requireDeployed(address(hook), "OtterHook");
+        _requireDeployed(address(vault), "OtterLiquidityVault");
+        _requireDeployed(Currency.unwrap(key.currency0), "currency0");
+        _requireDeployed(Currency.unwrap(key.currency1), "currency1");
+
         _report(key, book, settlement, hook, vault, window, executionWindow, liquidity, solver, exclusivityWindow);
         console2.log("sqrtPriceX96   ", rawPrice);
         console2.log("seed amount0   ", amount0);
         console2.log("seed amount1   ", amount1);
         console2.log("LP position ID ", positionId);
         console2.log("LP owner       ", deployer);
+    }
+
+    function _requireDeployed(address target, string memory label) private view {
+        require(target.code.length > 0, string.concat("not deployed: ", label));
     }
 
     function _duration(string memory name, uint256 defaultValue) private view returns (uint64) {
