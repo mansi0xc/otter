@@ -1,0 +1,183 @@
+.shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s6);
+  align-items: start;
+}
+
+.side { min-width: 0; }
+
+.search {
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--r1);
+  background: var(--surface-hi);
+  font-family: var(--font);
+  font-size: 0.9rem;
+  color: var(--ink);
+  margin-bottom: var(--s4);
+}
+.search:focus { outline: 2px solid var(--flow-dark); outline-offset: 1px; }
+
+.nav { display: flex; flex-direction: column; gap: var(--s4); }
+.group { display: flex; flex-direction: column; gap: 1px; }
+
+.groupName {
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  padding-bottom: var(--s1);
+  margin-bottom: var(--s1);
+  border-bottom: 1px solid var(--rule-light);
+}
+
+.link {
+  display: block;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.9375rem;
+  color: var(--ink-dim);
+  text-decoration: none;
+  border-radius: var(--r1);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.link:hover { color: var(--ink); background: var(--plum-dim); }
+.linkActive { color: var(--ink); background: var(--flow-dim); font-weight: 500; }
+
+/* ---- Document ---- */
+.doc { min-width: 0; max-width: 46rem; }
+
+.body {
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--ink);
+}
+
+.body h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 3.4vw, 2.3rem);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  margin-bottom: var(--s4);
+}
+
+.body h2 {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin: var(--s6) 0 var(--s3);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--rule-light);
+  scroll-margin-top: var(--s6);
+}
+
+.body h3 {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 500;
+  margin: var(--s5) 0 var(--s2);
+  scroll-margin-top: var(--s6);
+}
+
+.body p { margin-bottom: var(--s3); color: var(--ink-dim); }
+.body strong { color: var(--ink); font-weight: 600; }
+
+.body ul {
+  margin: 0 0 var(--s4) 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+.body li { color: var(--ink-dim); }
+
+.body code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--plum-dim);
+  padding: 0.1em 0.36em;
+  border-radius: var(--r1);
+  color: var(--ink);
+}
+
+.body pre {
+  background: var(--plum);
+  color: var(--surface-hi);
+  padding: var(--s4);
+  border-radius: var(--r2);
+  overflow-x: auto;
+  margin-bottom: var(--s4);
+}
+.body pre code {
+  background: none;
+  padding: 0;
+  color: inherit;
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: var(--s4);
+  font-size: 0.9rem;
+}
+.body th {
+  text-align: left;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--ink-dim);
+  border-bottom: 1px solid var(--rule);
+  padding: 0.5rem 0.6rem 0.5rem 0;
+}
+.body td {
+  padding: 0.5rem 0.6rem 0.5rem 0;
+  border-bottom: 1px solid var(--rule-light);
+  color: var(--ink-dim);
+  vertical-align: top;
+}
+
+.body a { color: var(--flow-dark); }
+.body blockquote {
+  margin-bottom: var(--s4);
+  padding: var(--s3) var(--s4);
+  border-left: 2px solid var(--flow);
+  background: var(--surface-hi);
+  color: var(--ink-dim);
+  border-radius: 0 var(--r1) var(--r1) 0;
+}
+
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s4);
+  margin-top: var(--s7);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--rule);
+}
+.pagerLink {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  text-decoration: none;
+  font-size: 0.86rem;
+  color: var(--ink);
+  max-width: 45%;
+}
+.pagerLink:hover { color: var(--flow-dark); }
+.pagerNext { text-align: right; margin-left: auto; }
+.pagerDir {
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+@media (min-width: 860px) {
+  .shell { grid-template-columns: 13rem minmax(0, 1fr); }
+  .side { position: sticky; top: var(--s5); }
+}

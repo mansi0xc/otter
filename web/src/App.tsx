@@ -1,16 +1,33 @@
-import React, { useState } from 'react'
+import React from 'react'
+import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import { Header } from '@/components/Header'
 import { HomePage } from '@/components/HomePage'
 import { DemoStory } from '@/components/DemoStory'
 import { SepoliaStatus } from '@/components/SepoliaStatus'
 import { OpeningAttribution } from '@/components/OpeningAttribution'
 import { GasChart } from '@/components/GasChart'
+import { Docs } from '@/components/Docs'
 import styles from './App.module.css'
 
-type AppMode = 'home' | 'demo' | 'sepolia' | 'surplus'
+type AppMode = 'home' | 'demo' | 'sepolia' | 'surplus' | 'docs'
+
+const PATH_TO_MODE: Record<string, AppMode> = {
+  '/': 'home', '/demo': 'demo', '/sepolia': 'sepolia',
+  '/surplus': 'surplus', '/docs': 'docs',
+}
+
+const MODE_TO_PATH: Record<AppMode, string> = {
+  home: '/', demo: '/demo', sepolia: '/sepolia',
+  surplus: '/surplus', docs: '/docs',
+}
 
 export default function App() {
-  const [mode, setMode] = useState<AppMode>('home')
+  const navigate = useNavigate()
+  const location = useLocation()
+  const mode: AppMode = location.pathname.startsWith('/docs')
+    ? 'docs'
+    : PATH_TO_MODE[location.pathname] ?? 'home'
+  const setMode = (next: AppMode) => navigate(MODE_TO_PATH[next])
 
   return (
     <>
@@ -20,16 +37,21 @@ export default function App() {
         <div className={styles.container}>
 
           {/* ── Mode content ── */}
-          {mode === 'home' ? (
-            <HomePage
-              onEnterDemo={() => setMode('demo')}
-              onEnterSepolia={() => setMode('sepolia')}
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <HomePage
+                  onEnterDemo={() => setMode('demo')}
+                  onEnterSepolia={() => setMode('sepolia')}
+                />
+              }
             />
-          ) : mode === 'demo' ? (
-            <DemoStory />
-          ) : mode === 'surplus' ? (
-            <OpeningAttribution />
-          ) : (
+            <Route path="/demo" element={<DemoStory />} />
+            <Route path="/surplus" element={<OpeningAttribution />} />
+            <Route path="/docs" element={<Docs />} />
+            <Route path="/docs/:slug" element={<Docs />} />
+            <Route path="/sepolia" element={(
             <div className={styles.sandboxLayout}>
               <div className={styles.sandboxLeft}>
                 <div className={styles.sandboxBanner}>
@@ -63,7 +85,9 @@ export default function App() {
                 </div>
               </div>
             </div>
-          )}
+            )} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
 
         </div>
       </main>
