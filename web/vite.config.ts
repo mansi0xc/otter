@@ -11,5 +11,8 @@ export default defineConfig({
   },
   server: {
     port: 3000,
+    // The field guide inlines the repo's own docs/ and deployment.md at build
+    // time, so the dev server needs read access one level above web/.
+    fs: { allow: [resolve(__dirname, '..')] },
   },
 })
