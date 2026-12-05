@@ -20,7 +20,7 @@
 }
 
 .ledgerSubtitle {
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   color: var(--ink-dim);
   font-style: italic;
 }
@@ -29,7 +29,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  font-size: 0.72rem;
+  font-size: 0.84rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -81,7 +81,7 @@
 }
 
 .chipToken {
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--ink);
   letter-spacing: 0.02em;
@@ -94,7 +94,7 @@
 }
 
 .chipUnit {
-  font-size: 0.7rem;
+  font-size: 0.82rem;
   color: var(--ink-dim);
 }
 
@@ -116,7 +116,7 @@
 }
 
 .selectHint {
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   color: var(--ink-dim);
   font-style: italic;
 }
@@ -146,7 +146,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.3rem 1rem;
-  font-size: 0.82rem;
+  font-size: 0.9rem;
 }
 
 .detailGrid dt {
@@ -160,7 +160,7 @@
 
 .detailNote {
   margin-top: 0.5rem;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   color: var(--ink-dim);
   font-style: italic;
 }
@@ -177,7 +177,7 @@
 }
 
 .placeholderText {
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   color: var(--ink-dim);
   text-align: center;
   max-width: 280px;

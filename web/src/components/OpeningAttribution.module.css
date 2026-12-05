@@ -18,7 +18,7 @@
 }
 
 .lede {
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   line-height: 1.55;
   color: var(--ink-dim);
   max-width: 560px;
@@ -40,18 +40,18 @@
 
 .statQuiet { color: var(--ink); font-size: 1.4rem; }
 
-.statL { font-size: 0.74rem; color: var(--ink-dim); max-width: 240px; line-height: 1.4; }
+.statL { font-size: 0.86rem; color: var(--ink-dim); max-width: 240px; line-height: 1.4; }
 
 /* ---- table ---- */
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
 }
 
 .table th {
   text-align: left;
-  font-size: 0.66rem;
+  font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.07em;
@@ -71,7 +71,7 @@
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
 .exited {
-  font-size: 0.72rem;
+  font-size: 0.84rem;
   color: var(--flow-dark);
   background: rgba(46, 138, 130, 0.1);
   border-radius: 999px;
@@ -86,7 +86,7 @@
 }
 
 .dust {
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   line-height: 1.6;
   color: var(--ink-dim);
   margin: 0;
@@ -97,7 +97,7 @@
 .qualify {
   border-top: 1px solid var(--rule);
   padding-top: 0.9rem;
-  font-size: 0.77rem;
+  font-size: 0.86rem;
   line-height: 1.65;
   color: var(--ink-dim);
   display: flex;

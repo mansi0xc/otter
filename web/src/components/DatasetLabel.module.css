@@ -3,7 +3,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 0.5rem;
-  font-size: 0.72rem;
+  font-size: 0.84rem;
   line-height: 1.4;
   padding: 0.4rem 0.6rem;
   border-radius: var(--r2);
@@ -15,7 +15,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  font-size: 0.64rem;
+  font-size: 0.78rem;
   white-space: nowrap;
 }
 

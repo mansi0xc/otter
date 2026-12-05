@@ -2,9 +2,11 @@ import React from 'react'
 import { ConnectButton } from '@rainbow-me/rainbowkit'
 import styles from './Header.module.css'
 
+type Mode = 'home' | 'demo' | 'sepolia' | 'surplus' | 'docs'
+
 interface HeaderProps {
-  mode: 'home' | 'demo' | 'sepolia' | 'surplus'
-  onModeChange: (mode: 'home' | 'demo' | 'sepolia' | 'surplus') => void
+  mode: Mode
+  onModeChange: (mode: Mode) => void
 }
 
 export function Header({ mode, onModeChange }: HeaderProps) {
@@ -64,6 +66,14 @@ export function Header({ mode, onModeChange }: HeaderProps) {
           aria-pressed={mode === 'sepolia'}
         >
           Sepolia sandbox
+        </button>
+        <button
+          id="mode-docs"
+          className={`btn btn-sm ${mode === 'docs' ? styles.modeActive : styles.modeInactive}`}
+          onClick={() => onModeChange('docs')}
+          aria-pressed={mode === 'docs'}
+        >
+          Field guide
         </button>
       </nav>
 

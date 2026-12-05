@@ -9,7 +9,7 @@
 }
 
 .title {
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -31,7 +31,7 @@
   grid-template-columns: 110px 1fr 100px;
   align-items: center;
   gap: 0.625rem;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
 }
 
 .rowLabel {
@@ -42,7 +42,7 @@
 }
 
 .rowSide {
-  font-size: 0.7rem;
+  font-size: 0.82rem;
   opacity: 0.6;
 }
 
@@ -60,7 +60,7 @@
 }
 
 .rowFillVal {
-  font-size: 0.75rem;
+  font-size: 0.86rem;
   color: rgba(234, 217, 239, 0.65);
   text-align: right;
   white-space: nowrap;
@@ -85,7 +85,7 @@
 }
 
 .surplusL {
-  font-size: 0.72rem;
+  font-size: 0.84rem;
   color: rgba(234, 217, 239, 0.6);
   max-width: 90px;
 }
@@ -100,7 +100,7 @@
 }
 
 .invariantsTitle {
-  font-size: 0.72rem;
+  font-size: 0.84rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.07em;
@@ -112,7 +112,7 @@
   display: flex;
   align-items: flex-start;
   gap: 0.5rem;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   line-height: 1.45;
 }
 

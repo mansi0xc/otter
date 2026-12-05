@@ -68,7 +68,7 @@
 .sandboxSteps li { padding-left: 0.25rem; }
 
 .sandboxNote {
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   color: var(--ink-dim);
   padding: 0.75rem;
   background: var(--plum-dim);
@@ -92,7 +92,7 @@
 .footer {
   padding: 1rem 1.5rem;
   border-top: 1px solid var(--rule);
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   color: var(--ink-dim);
   text-align: center;
 }

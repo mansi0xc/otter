@@ -14,7 +14,7 @@
   display: flex;
   align-items: flex-start;
   gap: 0.5rem;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   color: var(--flow-dark);
   background: rgba(46, 138, 130, 0.07);
   border: 1px solid rgba(46, 138, 130, 0.2);
@@ -49,13 +49,13 @@
 }
 
 .contractName {
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   font-weight: 600;
   color: var(--ink);
 }
 
 .contractDesc {
-  font-size: 0.72rem;
+  font-size: 0.84rem;
   color: var(--ink-dim);
   flex: 1;
 }
@@ -73,7 +73,7 @@
   display: flex;
   align-items: center;
   gap: 1.25rem;
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   padding: 0.75rem 1rem;
   background: var(--plum-dim);
   border-radius: var(--r2);
@@ -93,7 +93,7 @@
 }
 
 .gasL {
-  font-size: 0.72rem;
+  font-size: 0.84rem;
   color: var(--ink-dim);
 }
 
@@ -113,7 +113,7 @@
 }
 
 .footerCredit {
-  font-size: 0.72rem;
+  font-size: 0.84rem;
   color: var(--ink-dim);
 }
 
@@ -124,7 +124,7 @@
   justify-content: space-between;
   padding: 0.75rem 0 0;
   border-top: 1px solid var(--rule);
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   color: var(--ink-dim);
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -138,7 +138,7 @@
   gap: 0.3rem;
   color: var(--flow-dark);
   text-decoration: none;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
 }
 .footerLink:hover { text-decoration: underline; }
 

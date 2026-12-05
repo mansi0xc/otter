@@ -4,7 +4,7 @@
   display: flex;
   align-items: flex-start;
   gap: 0.5rem;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   color: var(--ink);
   background: rgba(46,138,130,0.07);
   border: 1px solid rgba(46,138,130,0.2);
@@ -41,7 +41,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.82rem;
+  font-size: 0.9rem;
 }
 
 .batchLabel { color: var(--ink-dim); }
@@ -49,7 +49,7 @@
 
 /* ---- Error ---- */
 .errorNote {
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   color: var(--alarm);
   background: var(--alarm-dim);
   padding: 0.5rem 0.75rem;
@@ -64,7 +64,7 @@
 }
 
 .link {
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   color: var(--flow-dark);
   text-decoration: none;
   display: inline-flex;

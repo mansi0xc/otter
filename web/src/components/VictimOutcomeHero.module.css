@@ -19,7 +19,7 @@
 .head { display: flex; flex-direction: column; gap: 0.5rem; }
 
 .eyebrow {
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.12em;
@@ -85,7 +85,7 @@
 }
 
 .rowSub {
-  font-size: 0.7rem;
+  font-size: 0.82rem;
   color: var(--ink-dim);
   line-height: 1.25;
 }
@@ -149,13 +149,13 @@
 .sideNGood { color: var(--flow-dark); }
 
 .sideL {
-  font-size: 0.76rem;
+  font-size: 0.86rem;
   color: var(--ink-dim);
   line-height: 1.45;
 }
 
 .sideNote {
-  font-size: 0.7rem;
+  font-size: 0.82rem;
   color: var(--ink-dim);
   font-family: var(--font-mono);
 }
@@ -188,12 +188,12 @@
   width: 100%;
   max-width: 620px;
   border-collapse: collapse;
-  font-size: 0.82rem;
+  font-size: 0.9rem;
 }
 
 .table th {
   text-align: left;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.07em;
@@ -219,7 +219,7 @@
 .otterRow td { border-bottom: none; font-weight: 600; }
 
 .realisticNote {
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   line-height: 1.6;
   color: var(--ink-dim);
   max-width: 620px;
@@ -237,7 +237,7 @@
   border: none;
   cursor: pointer;
   font: inherit;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--ink-dim);
   padding: 0;
@@ -249,7 +249,7 @@
 .caveatToggle:hover { color: var(--ink); }
 
 .caveatChevron {
-  font-size: 0.7rem;
+  font-size: 0.82rem;
   line-height: 1;
   color: var(--ink-dim);
 }
@@ -261,7 +261,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   line-height: 1.65;
   color: var(--ink-dim);
   max-width: 720px;
@@ -273,7 +273,7 @@
   position: absolute;
   left: 0;
   color: var(--ink-dim);
-  font-size: 0.7rem;
+  font-size: 0.82rem;
 }
 
 .caveatList strong { color: var(--ink); }

@@ -9,7 +9,7 @@
      --plum-mid  #7a4a87  secondary / muted labels
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300..700;1,14..32,300..700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Bricolage+Grotesque:opsz,wght@12..96,300..700&display=swap');
 
 :root {
   /* Core palette */
@@ -29,9 +29,13 @@
   --alarm-dim:  rgba(192, 57, 43, 0.12);
   --success:    #2e8a82;
 
-  /* Typography */
-  --font:       'Inter', 'Helvetica Neue', Arial, sans-serif;
-  --font-mono:  'SF Mono', 'Fira Code', ui-monospace, monospace;
+  /* Typography
+     Fraunces for display, Bricolage Grotesque for interface and prose, Plex-ish
+     mono for figures. Inter was the reflex choice; this pairing carries voice
+     without touching a single component. */
+  --font:       'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+  --font-mono:  'IBM Plex Mono', ui-monospace, 'SF Mono', monospace;
 
   /* Spacing scale */
   --s1: 0.25rem;
@@ -62,7 +66,9 @@ body {
   font-variant-numeric: tabular-nums;
   color: var(--ink);
   background: var(--surface);
-  line-height: 1.55;
+  font-size: 1.0625rem;   /* 17px base — the previous default was 16px with most
+                             copy at 0.8rem, which read at ~13px */
+  line-height: 1.62;
   min-height: 100%;
   -webkit-font-smoothing: antialiased;
   /* Subtle grid overlay */
@@ -82,15 +88,16 @@ body {
 
 /* ---- Headings ---- */
 h1, h2, h3, h4 {
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.022em;
+  line-height: 1.12;
   color: var(--ink);
 }
 
-h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); }
-h2 { font-size: clamp(1.1rem, 2.5vw, 1.35rem); }
-h3 { font-size: 1rem; font-weight: 600; }
+h1 { font-size: clamp(1.9rem, 4.6vw, 3rem); font-weight: 400; }
+h2 { font-size: clamp(1.25rem, 2.8vw, 1.6rem); }
+h3 { font-size: 1.08rem; font-weight: 500; }
 
 /* ---- Utility ---- */
 .sr-only {
@@ -105,7 +112,7 @@ h3 { font-size: 1rem; font-weight: 600; }
   align-items: center;
   gap: var(--s2);
   font-family: var(--font);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 500;
   letter-spacing: 0;
   border: none;
@@ -149,14 +156,14 @@ h3 { font-size: 1rem; font-weight: 600; }
 }
 
 .btn-sm {
-  font-size: 0.8rem;
-  padding: 0.35rem 0.75rem;
+  font-size: 0.875rem;
+  padding: 0.45rem 0.85rem;
 }
 
 /* ---- Tags / Badges ---- */
 .tag {
   display: inline-block;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;

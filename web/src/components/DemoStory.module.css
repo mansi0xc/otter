@@ -47,7 +47,7 @@
 .stepBtnActive .stepDot { background: var(--ink); }
 
 .stepName {
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   font-weight: 500;
   letter-spacing: 0.01em;
 }
@@ -83,7 +83,7 @@
 .batchMetaRow {
   display: flex;
   justify-content: space-between;
-  font-size: 0.82rem;
+  font-size: 0.9rem;
 }
 
 .metaLabel { color: var(--ink-dim); }
@@ -124,7 +124,7 @@
 }
 
 .navProgress {
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   color: var(--ink-dim);
 }
 

@@ -22,7 +22,7 @@
   flex-direction: column;
   gap: 0.375rem;
 }
-.hint { font-size: 0.78rem; }
+.hint { font-size: 0.875rem; }
 
 /* ---- Faucet ---- */
 .faucet {
@@ -37,7 +37,7 @@
 }
 
 .faucetLabel {
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   color: var(--flow-dark);
   font-weight: 500;
   flex-shrink: 0;
@@ -64,11 +64,11 @@
 /* ---- Fields ---- */
 .fields { display: flex; flex-direction: column; gap: 0.625rem; }
 .field { display: flex; flex-direction: column; gap: 0.25rem; }
-.exitAcknowledgement { display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.78rem; line-height: 1.5; }
+.exitAcknowledgement { display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.875rem; line-height: 1.5; }
 .exitAcknowledgement input { width: auto; margin-top: 0.2rem; flex-shrink: 0; }
 
 .fieldHint {
-  font-size: 0.7rem;
+  font-size: 0.82rem;
   color: var(--ink-dim);
   font-weight: 400;
   text-transform: none;
@@ -80,7 +80,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
 }
 
 .stepItem {
@@ -103,7 +103,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.65rem;
+  font-size: 0.8rem;
   font-weight: 700;
   flex-shrink: 0;
 }
@@ -120,14 +120,14 @@
 .actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
 
 .working {
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   color: var(--ink-dim);
   font-style: italic;
 }
 
 /* ---- Error ---- */
 .errorText {
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   color: var(--alarm);
 }
 
@@ -157,7 +157,7 @@
 }
 
 .settlementNote {
-  font-size: 0.75rem;
+  font-size: 0.86rem;
   color: var(--ink-dim);
   margin-top: 0.35rem;
   font-style: italic;
@@ -165,7 +165,7 @@
 
 /* ---- Tx link ---- */
 .txLink {
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   color: var(--flow-dark);
   text-decoration: none;
   display: inline-flex;
@@ -174,4 +174,4 @@
 }
 .txLink:hover { text-decoration: underline; }
 .historyRecord { display: flex; flex-direction: column; gap: 0.625rem; padding: 0.875rem; border: 1px solid var(--rule); border-radius: var(--r2); min-width: 0; }
-.historyHash { font-size: 0.7rem; overflow-wrap: anywhere; }
+.historyHash { font-size: 0.82rem; overflow-wrap: anywhere; }
